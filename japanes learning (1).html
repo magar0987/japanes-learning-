@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Japanese Tutor — Master Japanese with AI-powered learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --indigo-900:#213bcc; --indigo-700:#3444d6; --indigo-600:#4353d8; --indigo-100:#e0e7ff; --bg-soft:#eef3ff; --text-dark:#111827; --text-muted:#5a657a; --border:#e2e8f0; --white:#ffffff; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Plus Jakarta Sans','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg-soft); color:var(--text-dark); min-height:100vh; display:flex; flex-direction:column; line-height:1.5; }
+    main { flex:1; }
+    button { font-family:inherit; cursor:pointer; }
+    .hidden { display:none !important; }
+    .container { max-width:1280px; margin:0 auto; padding:0 24px; }
+    .container-hero { max-width:1152px; margin:0 auto; padding:0 24px; }
+
+    .navbar { background:var(--white); border-bottom:1px solid rgba(226,232,240,.85); position:sticky; top:0; z-index:50; }
+    .nav-inner { height:64px; display:flex; align-items:center; justify-content:flex-start; gap:32px; }
+    .brand { background:none; border:none; color:var(--indigo-600); font-size:1.25rem; font-weight:800; letter-spacing:-.02em; white-space:nowrap; }
+    .nav-links { display:flex; align-items:center; gap:6px; }
+    .nav-btn { background:transparent; border:none; padding:8px 14px; border-radius:6px; font-size:.88rem; font-weight:500; color:#374151; transition:background .15s,color .15s; white-space:nowrap; }
+    .nav-btn:hover { background:#f1f5f9; color:#2540d0; }
+    .nav-btn.active { background:var(--indigo-100); color:#3730a3; font-weight:600; }
+    .dropdown { position:relative; }
+    .dropdown-menu { display:none; position:absolute; top:calc(100% + 6px); left:0; min-width:210px; background:var(--white); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 28px rgba(15,23,42,.12); padding:6px; z-index:60; }
+    .dropdown-menu.open { display:flex; flex-direction:column; }
+    .dropdown-menu button { text-align:left; background:none; border:none; padding:10px 14px; border-radius:8px; font-size:.88rem; color:#334155; }
+    .dropdown-menu button:hover { background:#eef2ff; color:#3730a3; }
+    .mobile-toggle { display:none; margin-left:auto; background:none; border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:1.1rem; }
+
+    .view { display:none; }
+    .view.active { display:block; }
+    .page-pad { padding-top:36px; padding-bottom:56px; }
+
+    .hero { background:linear-gradient(125deg,#213bcc 0%,#3444d6 48%,#253dd1 100%); color:var(--white); padding:80px 0 88px; }
+    .hero-grid { display:grid; grid-template-columns:7fr 5fr; gap:48px; align-items:center; }
+    .hero-copy h1 { font-size:clamp(2.4rem,4.2vw,3.5rem); font-weight:800; line-height:1.12; letter-spacing:-.025em; }
+    .hero-line-1 { display:block; color:#ffffff; }
+    .hero-line-2 { display:block; color:#a5b8ff; }
+    .hero-sub { margin-top:24px; font-size:1.08rem; color:rgba(224,231,255,.92); max-width:560px; line-height:1.65; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:16px; margin-top:36px; }
+    .btn-white { background:var(--white); color:#2740c9; border:none; padding:14px 24px; border-radius:8px; font-weight:600; font-size:.95rem; display:inline-flex; align-items:center; gap:10px; box-shadow:0 2px 8px rgba(15,23,42,.12); }
+    .btn-white:hover { background:#eef2ff; }
+    .btn-outline { background:rgba(255,255,255,.1); color:var(--white); border:1px solid rgba(255,255,255,.5); padding:14px 24px; border-radius:8px; font-weight:600; font-size:.95rem; display:inline-flex; align-items:center; gap:10px; }
+    .btn-outline:hover { background:rgba(255,255,255,.2); }
+
+    .glass-card { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(14px); border-radius:16px; padding:24px; box-shadow:0 24px 48px rgba(20,32,122,.35); display:flex; flex-direction:column; gap:10px; }
+    .glass-card h3 { font-size:1rem; font-weight:500; color:rgba(255,255,255,.95); margin-bottom:6px; padding-left:4px; }
+    .quick-item { width:100%; display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.06); border-radius:12px; padding:13px 16px; color:var(--white); font-size:.9rem; font-weight:500; transition:background .15s; }
+    .quick-item:hover { background:rgba(255,255,255,.2); }
+    .q-left { display:flex; align-items:center; gap:14px; }
+    .q-icon { width:32px; height:32px; border-radius:8px; display:grid; place-items:center; flex-shrink:0; }
+    .q-sky { background:rgba(56,189,248,.2); color:#bae6fd; }
+    .q-indigo { background:rgba(165,180,252,.2); color:#c7d2fe; }
+    .q-pink { background:rgba(244,114,182,.2); color:#fbcfe8; }
+    .q-amber { background:rgba(251,191,36,.2); color:#fde68a; }
+    .q-emerald { background:rgba(52,211,153,.2); color:#a7f3d0; }
+    .q-arrow { color:rgba(255,255,255,.55); font-size:.95rem; }
+
+    .features-section { padding:72px 0 84px; background:var(--bg-soft); }
+    .section-header { text-align:center; max-width:680px; margin:0 auto 48px; }
+    .section-kicker { font-size:.75rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--indigo-600); margin-bottom:10px; }
+    .section-header h2 { font-size:clamp(1.9rem,3vw,2.35rem); font-weight:800; color:#111827; letter-spacing:-.02em; }
+    .section-sub { color:var(--text-muted); margin-top:10px; font-size:1.05rem; }
+
+    .features-grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:20px; }
+    .feature-card { background:var(--white); border-radius:12px; padding:22px; border:1px solid rgba(226,232,240,.8); border-top-width:6px; box-shadow:0 2px 8px rgba(15,23,42,.04); display:flex; flex-direction:column; transition:transform .2s,box-shadow .2s; }
+    .feature-card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(15,23,42,.08); }
+    .accent-blue { border-top-color:#2563eb; } .accent-indigo { border-top-color:#4f46e5; } .accent-pink { border-top-color:#ec4899; } .accent-purple { border-top-color:#9333ea; } .accent-green { border-top-color:#16a34a; }
+    .card-icon { width:44px; height:44px; border-radius:8px; display:grid; place-items:center; margin-bottom:20px; }
+    .blue { background:#eff6ff; color:#2563eb; } .indigo { background:#eef2ff; color:#4f46e5; } .pink { background:#fdf2f8; color:#db2777; } .purple { background:#faf5ff; color:#9333ea; } .green { background:#f0fdf4; color:#16a34a; }
+    .feature-card h3 { font-size:1.12rem; font-weight:700; color:#111827; margin-bottom:10px; }
+    .feature-card p { font-size:.88rem; color:#4b5563; line-height:1.6; flex:1; margin-bottom:22px; }
+    .card-links { display:flex; flex-direction:column; gap:10px; }
+    .card-links button { width:100%; display:flex; align-items:center; justify-content:space-between; background:none; border:none; font-weight:600; font-size:.82rem; text-align:left; padding:2px 0; }
+    .link-blue button { color:#2563eb; } .link-indigo button { color:#4f46e5; } .link-pink button { color:#db2777; } .link-purple button { color:#9333ea; } .link-green button { color:#16a34a; }
+
+    .page-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:22px; }
+    .page-head h2 { font-size:1.65rem; font-weight:800; }
+    .page-head p { color:var(--text-muted); font-size:.92rem; }
+    .tab-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .tab-btn { background:var(--white); border:1px solid var(--border); color:#334155; padding:8px 14px; border-radius:10px; font-size:.86rem; font-weight:600; }
+    .tab-btn.active { background:var(--indigo-600); color:var(--white); border-color:var(--indigo-600); }
+    .select-input,.search-input { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:.88rem; font-family:inherit; }
+    .search-input { min-width:240px; }
+    .filter-bar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-bottom:20px; }
+    .level-filter { display:flex; flex-wrap:wrap; gap:6px; }
+    .filter-btn { background:var(--white); border:1px solid var(--border); padding:6px 12px; border-radius:8px; font-size:.82rem; font-weight:600; color:#475569; }
+    .filter-btn.active { background:var(--indigo-600); color:var(--white); border-color:var(--indigo-600); }
+
+    .cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+    .item-card { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:10px; }
+    .item-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .jp-main { font-size:1.35rem; font-weight:800; color:var(--text-dark); }
+    .jp-sub { font-size:.84rem; color:var(--indigo-600); font-weight:600; }
+    .meaning { font-size:.94rem; font-weight:600; color:#1e293b; }
+    .desc { font-size:.85rem; color:var(--text-muted); }
+    .example-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; font-size:.85rem; }
+    .badge { background:var(--indigo-100); color:#3730a3; padding:3px 8px; border-radius:6px; font-size:.75rem; font-weight:700; }
+    .item-actions { display:flex; gap:8px; margin-top:auto; padding-top:6px; }
+    .btn-sm { background:#f1f5f9; border:1px solid var(--border); border-radius:8px; padding:6px 11px; font-size:.8rem; font-weight:600; color:#334155; }
+    .btn-sm.done { background:#dcfce7; border-color:#86efac; color:#166534; }
+    .btn-primary { background:var(--indigo-600); color:var(--white); border:none; padding:10px 18px; border-radius:10px; font-weight:600; font-size:.9rem; }
+    .btn-secondary { background:#e2e8f0; color:#1e293b; border:none; padding:10px 14px; border-radius:10px; font-weight:600; font-size:.88rem; }
+    .btn-danger { background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; padding:10px 16px; border-radius:10px; font-weight:600; font-size:.9rem; }
+
+    .roleplay-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-bottom:16px; }
+    .rp-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:left; }
+    .rp-card.active { border-color:var(--indigo-600); background:#eef2ff; }
+    .rp-card strong { display:block; font-size:.9rem; }
+    .rp-card span { font-size:.78rem; color:var(--text-muted); }
+
+    .chat-box,.shiritori-box,.quiz-box,.about-card { background:var(--white); border:1px solid var(--border); border-radius:16px; padding:20px; }
+    .chat-messages { min-height:300px; max-height:420px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding-bottom:14px; }
+    .msg { max-width:85%; padding:12px 15px; border-radius:14px; font-size:.92rem; }
+    .msg.ai { align-self:flex-start; background:#f1f5f9; border:1px solid #e2e8f0; }
+    .msg.user { align-self:flex-end; background:var(--indigo-600); color:var(--white); }
+    .msg .meta { font-size:.78rem; opacity:.85; margin-top:4px; }
+    .quick-replies { display:flex; flex-wrap:wrap; gap:8px; padding:10px 0; border-top:1px solid #f1f5f9; }
+    .quick-replies button { background:#eef2ff; border:1px solid #c7d2fe; color:#3730a3; border-radius:8px; padding:6px 10px; font-size:.8rem; font-weight:600; }
+    .chat-input-bar { display:flex; gap:8px; margin-top:10px; }
+    .chat-input-bar input { flex:1; border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:.92rem; font-family:inherit; }
+    .btn-mic { width:44px; border-radius:10px; border:1px solid var(--border); background:#f8fafc; font-size:1.1rem; }
+    .btn-mic.listening { background:#fee2e2; border-color:#ef4444; }
+
+    .quiz-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin:16px 0; }
+    .quiz-opt { text-align:left; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:.95rem; font-weight:600; }
+    .quiz-opt.correct { background:#dcfce7; border-color:#16a34a; color:#166534; }
+    .quiz-opt.wrong { background:#fee2e2; border-color:#dc2626; color:#991b1b; }
+    .feedback-box { padding:12px; border-radius:10px; margin-top:10px; font-size:.9rem; }
+    .feedback-box.ok { background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+    .feedback-box.err { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+
+    .flash-wrap { max-width:560px; margin:0 auto; text-align:center; }
+    .flashcard { background:var(--white); border:1px solid var(--border); border-radius:18px; padding:40px 24px; min-height:240px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; cursor:pointer; margin-bottom:16px; }
+    .flash-controls { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+
+    .verb-table { width:100%; font-size:.82rem; border-collapse:collapse; margin-top:6px; }
+    .verb-table td { padding:5px 4px; border-bottom:1px solid #f1f5f9; }
+    .verb-table td:last-child { text-align:right; font-weight:700; color:var(--indigo-900); }
+
+    .stat-chip { background:var(--white); border:1px solid var(--border); padding:6px 12px; border-radius:8px; font-size:.85rem; }
+    .shiritori-prompt { font-size:1rem; font-weight:600; margin-bottom:14px; }
+    .kana-badge { display:inline-block; background:#dcfce7; color:#166534; padding:4px 12px; border-radius:8px; font-size:1.25rem; font-weight:800; margin-left:6px; }
+    .shiritori-list { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .word-chip { padding:8px 12px; border-radius:10px; font-size:.88rem; border:1px solid var(--border); }
+    .word-chip.ai { background:#f8fafc; }
+    .word-chip.user { background:#eef2ff; border-color:#c7d2fe; }
+    .status-msg { font-size:.88rem; font-weight:600; color:#b91c1c; min-height:22px; }
+
+    .progress-banner { background:linear-gradient(125deg,#213bcc 0%,#3444d6 48%,#253dd1 100%); color:var(--white); border-radius:18px; padding:28px; display:grid; grid-template-columns:1.3fr .9fr; gap:24px; align-items:center; margin-bottom:28px; }
+    .progress-banner h2 { font-size:1.8rem; font-weight:800; margin:6px 0 8px; }
+    .xp-bar-wrap { margin-top:14px; max-width:460px; }
+    .xp-labels { display:flex; justify-content:space-between; font-size:.8rem; font-weight:700; margin-bottom:6px; }
+    .bar-track { height:11px; background:rgba(255,255,255,.2); border-radius:99px; overflow:hidden; }
+    .bar-fill { height:100%; background:var(--white); border-radius:99px; transition:width .3s; }
+    .banner-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .b-stat { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); border-radius:12px; padding:12px 14px; }
+    .b-stat span { font-size:.78rem; color:#dbe4ff; display:block; }
+    .b-stat strong { font-size:1.45rem; font-weight:800; }
+
+    .section-subhead { margin-bottom:14px; }
+    .section-subhead h3 { font-size:1.25rem; font-weight:800; }
+    .section-subhead p { font-size:.88rem; color:var(--text-muted); }
+    .level-tracker-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:28px; }
+    .lvl-card { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+    .lvl-card.current { border-color:var(--indigo-600); box-shadow:0 0 0 3px rgba(67,83,216,.12); }
+    .lvl-top { display:flex; justify-content:space-between; align-items:center; font-weight:800; }
+    .lvl-bar { height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+    .lvl-bar div { height:100%; background:var(--indigo-600); border-radius:99px; }
+    .lvl-meta { font-size:.8rem; color:var(--text-muted); display:flex; justify-content:space-between; }
+
+    .history-card { background:var(--white); border:1px solid var(--border); border-radius:16px; padding:22px; }
+    .history-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:14px; border-bottom:1px solid #f1f5f9; }
+    .history-head h3 { font-size:1.15rem; font-weight:800; }
+    .history-head p { font-size:.84rem; color:var(--text-muted); }
+    .history-list { margin-top:10px; max-height:440px; overflow-y:auto; }
+    .history-row { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid #f1f5f9; }
+    .history-row:last-child { border-bottom:none; }
+    .history-title { font-weight:700; font-size:.92rem; }
+    .history-detail { font-size:.82rem; color:var(--text-muted); }
+    .history-time { font-size:.75rem; color:#94a3b8; margin-top:2px; }
+    .xp-gain { color:#15803d; font-weight:800; font-size:.84rem; white-space:nowrap; }
+
+    .about-card p { color:var(--text-muted); margin:12px 0 20px; }
+    .about-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+    .about-stat { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .about-stat span { display:block; font-size:.8rem; color:var(--text-muted); }
+    .about-stat strong { font-size:1.35rem; font-weight:800; color:var(--indigo-900); }
+    .about-actions { display:flex; flex-wrap:wrap; gap:10px; }
+
+    .footer { background:var(--white); border-top:1px solid var(--border); padding:32px 0; }
+    .footer-inner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+    .brand-sm { color:var(--indigo-600); font-weight:800; }
+    .footer p { font-size:.8rem; color:var(--text-muted); margin-top:4px; }
+    .footer-links { display:flex; flex-wrap:wrap; gap:18px; }
+    .footer-links button { background:none; border:none; color:#475569; font-size:.82rem; font-weight:500; }
+
+    @media (max-width:1080px) { .features-grid-5 { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:960px) {
+      .hero-grid,.progress-banner { grid-template-columns:1fr; }
+      .level-tracker-grid { grid-template-columns:repeat(2,1fr); }
+      .mobile-toggle { display:block; }
+      .nav-links { display:none; position:absolute; top:64px; left:0; right:0; background:var(--white); border-bottom:1px solid var(--border); flex-direction:column; align-items:stretch; padding:12px 20px; }
+      .nav-links.open { display:flex; }
+    }
+    @media (max-width:600px) { .features-grid-5 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <button class="brand" onclick="navigate('home')">AI Japanese Tutor</button>
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-page="home" onclick="navigate('home')">Home</button>
+        <div class="dropdown">
+          <button class="nav-btn" data-page="verbs" onclick="toggleDropdown('verbsMenu', event)">Verbs ▾</button>
+          <div class="dropdown-menu" id="verbsMenu">
+            <button onclick="navigate('verbs', 'list')">Browse Verb Lists</button>
+            <button onclick="navigate('verbs', 'practice')">Conjugation Practice</button>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="nav-btn" data-page="grammar" onclick="toggleDropdown('grammarMenu', event)">Grammar ▾</button>
+          <div class="dropdown-menu" id="grammarMenu">
+            <button onclick="navigate('grammar', 'browse')">Browse Grammar Points</button>
+            <button onclick="navigate('grammar', 'practice')">Grammar Practice</button>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="nav-btn" data-page="games" onclick="toggleDropdown('gamesMenu', event)">Games ▾</button>
+          <div class="dropdown-menu" id="gamesMenu">
+            <button onclick="navigate('games')">Shiritori Word Game</button>
+          </div>
+        </div>
+        <button class="nav-btn" data-page="vocabulary" onclick="navigate('vocabulary', 'ALL')">Vocabulary</button>
+        <button class="nav-btn" data-page="voice" onclick="navigate('voice', 'open')">Voice Chat</button>
+        <button class="nav-btn" data-page="progress" onclick="navigate('progress')">My Progress</button>
+        <button class="nav-btn" data-page="about" onclick="navigate('about')">About</button>
+      </nav>
+      <button class="mobile-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div class="container-hero hero-grid">
+          <div class="hero-copy">
+            <h1><span class="hero-line-1">Master Japanese</span><span class="hero-line-2">with AI-powered learning</span></h1>
+            <p class="hero-sub">A comprehensive platform with intelligent tools for speaking, grammar, vocabulary, and immersive practice—all designed to make learning Japanese effective and enjoyable.</p>
+            <div class="hero-actions">
+              <button class="btn-white" onclick="navigate('voice', 'open')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                <span>Start Conversation</span>
+              </button>
+              <button class="btn-outline" onclick="navigate('grammar', 'browse')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <span>Explore Grammar</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h3>Start learning right now:</h3>
+            <button class="quick-item" onclick="navigate('voice', 'open')"><span class="q-left"><span class="q-icon q-sky"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span><span>Practice Speaking</span></span><span class="q-arrow">→</span></button>
+            <button class="quick-item" onclick="navigate('verbs', 'practice')"><span class="q-left"><span class="q-icon q-indigo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><span>Conjugation Practice</span></span><span class="q-arrow">→</span></button>
+            <button class="quick-item" onclick="navigate('vocabulary', 'ALL')"><span class="q-left"><span class="q-icon q-pink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><span>JLPT Vocabulary</span></span><span class="q-arrow">→</span></button>
+            <button class="quick-item" onclick="navigate('grammar', 'browse')"><span class="q-left"><span class="q-icon q-amber"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg></span><span>JLPT Grammar</span></span><span class="q-arrow">→</span></button>
+            <button class="quick-item" onclick="navigate('games')"><span class="q-left"><span class="q-icon q-emerald"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/></svg></span><span>Shiritori Game</span></span><span class="q-arrow">→</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="features-section">
+        <div class="container">
+          <div class="section-header">
+            <p class="section-kicker">COMPREHENSIVE LEARNING</p>
+            <h2>Everything you need to master Japanese</h2>
+            <p class="section-sub">Our platform offers tools for every aspect of Japanese language learning</p>
+          </div>
+          <div class="features-grid-5">
+            <article class="feature-card accent-blue">
+              <div class="card-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></div>
+              <h3>Speaking Practice</h3>
+              <p>Interactive conversations with AI that listens and responds in natural Japanese</p>
+              <div class="card-links link-blue">
+                <button onclick="navigate('voice', 'open')"><span>Open Conversation</span><span>→</span></button>
+                <button onclick="navigate('voice', 'roleplay')"><span>Role-play Scenarios</span><span>→</span></button>
+              </div>
+            </article>
+            <article class="feature-card accent-indigo">
+              <div class="card-icon indigo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+              <h3>Grammar</h3>
+              <p>Learn and master Japanese grammar patterns, organized by JLPT level</p>
+              <div class="card-links link-indigo">
+                <button onclick="navigate('grammar', 'browse')"><span>Browse Grammar Points</span><span>→</span></button>
+                <button onclick="navigate('grammar', 'practice')"><span>Grammar Practice</span><span>→</span></button>
+              </div>
+            </article>
+            <article class="feature-card accent-pink">
+              <div class="card-icon pink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></div>
+              <h3>Vocabulary</h3>
+              <p>Learn essential Japanese vocabulary organized by JLPT level with detailed explanations</p>
+              <div class="card-links link-pink">
+                <button onclick="navigate('vocabulary', 'ALL')"><span>Browse Vocabulary</span><span>→</span></button>
+                <button onclick="navigate('vocabulary', 'N5')"><span>N5 Vocabulary</span><span>→</span></button>
+              </div>
+            </article>
+            <article class="feature-card accent-purple">
+              <div class="card-icon purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/></svg></div>
+              <h3>Verbs</h3>
+              <p>Master Japanese verb forms with our comprehensive conjugation training tools</p>
+              <div class="card-links link-purple">
+                <button onclick="navigate('verbs', 'list')"><span>Browse Verb Lists</span><span>→</span></button>
+                <button onclick="navigate('verbs', 'practice')"><span>Conjugation Practice</span><span>→</span></button>
+              </div>
+            </article>
+            <article class="feature-card accent-green">
+              <div class="card-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/></svg></div>
+              <h3>Learning Games</h3>
+              <p>Make learning fun with interactive games designed to reinforce your Japanese skills</p>
+              <div class="card-links link-green">
+                <button onclick="navigate('games')"><span>Shiritori Word Game</span><span>→</span></button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-voice" class="view">
+      <div class="container page-pad">
+        <div class="page-head">
+          <div><h2>Voice Chat &amp; Guided Role-Play</h2><p>Speak or type in Japanese or Romaji with Yuki-sensei (100% browser-based)</p></div>
+          <div class="tab-bar">
+            <button id="voiceTabOpen" class="tab-btn active" onclick="setVoiceTab('open')">Open Chat</button>
+            <button id="voiceTabRole" class="tab-btn" onclick="setVoiceTab('roleplay')">Role-Plays</button>
+            <select id="voiceLevel" class="select-input" onchange="resetVoiceChat()"><option value="N5">JLPT N5</option><option value="N4">JLPT N4</option><option value="N3">JLPT N3</option><option value="N2">JLPT N2</option><option value="N1">JLPT N1</option></select>
+          </div>
+        </div>
+        <div id="roleplayPicker" class="roleplay-grid hidden"></div>
+        <div class="chat-box">
+          <div id="chatMessages" class="chat-messages"></div>
+          <div id="quickReplies" class="quick-replies"></div>
+          <form class="chat-input-bar" onsubmit="sendVoiceMessage(event)">
+            <button type="button" id="micBtn" class="btn-mic" onclick="toggleMic()" title="Speak Japanese">🎙</button>
+            <input type="text" id="chatInput" placeholder="Type Japanese or Romaji (e.g. konnichiwa)..." autocomplete="off" />
+            <button type="submit" class="btn-primary">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-grammar" class="view">
+      <div class="container page-pad">
+        <div class="page-head">
+          <div><h2>JLPT Grammar (N5 – N1)</h2><p>Browse structured grammar patterns or test yourself with interactive quizzes</p></div>
+          <div class="tab-bar">
+            <button id="gramTabBrowse" class="tab-btn active" onclick="setGrammarTab('browse')">Browse Points</button>
+            <button id="gramTabQuiz" class="tab-btn" onclick="setGrammarTab('practice')">Grammar Quiz</button>
+          </div>
+        </div>
+        <div class="filter-bar"><div class="level-filter" id="grammarLevels"></div><input type="text" id="grammarSearch" class="search-input" placeholder="Search grammar or meaning..." oninput="renderGrammar()" /></div>
+        <div id="grammarBrowseArea" class="cards-grid"></div>
+        <div id="grammarQuizArea" class="quiz-box hidden"></div>
+      </div>
+    </section>
+
+    <section id="view-vocabulary" class="view">
+      <div class="container page-pad">
+        <div class="page-head">
+          <div><h2>JLPT Vocabulary &amp; Flashcards</h2><p>Mark words as mastered to level up your N5–N1 JLPT progress tracker</p></div>
+          <div class="tab-bar">
+            <button id="vocabTabList" class="tab-btn active" onclick="setVocabTab('list')">Word List</button>
+            <button id="vocabTabFlash" class="tab-btn" onclick="setVocabTab('flash')">Flashcards</button>
+          </div>
+        </div>
+        <div class="filter-bar"><div class="level-filter" id="vocabLevels"></div><input type="text" id="vocabSearch" class="search-input" placeholder="Search word, reading, or meaning..." oninput="renderVocab()" /></div>
+        <div id="vocabListArea" class="cards-grid"></div>
+        <div id="vocabFlashArea" class="flash-wrap hidden"></div>
+      </div>
+    </section>
+
+    <section id="view-verbs" class="view">
+      <div class="container page-pad">
+        <div class="page-head">
+          <div><h2>Japanese Verbs &amp; Conjugation Trainer</h2><p>Study verb tables or drill forms with live Romaji-to-Hiragana</p></div>
+          <div class="tab-bar">
+            <button id="verbTabList" class="tab-btn active" onclick="setVerbTab('list')">Verb List</button>
+            <button id="verbTabPractice" class="tab-btn" onclick="setVerbTab('practice')">Conjugation Drill</button>
+          </div>
+        </div>
+        <div id="verbListArea" class="cards-grid"></div>
+        <div id="verbPracticeArea" class="quiz-box hidden"></div>
+      </div>
+    </section>
+
+    <section id="view-games" class="view">
+      <div class="container page-pad">
+        <div class="page-head">
+          <div><h2>Shiritori Word Game (しりとり)</h2><p>Connect words using the last hiragana character. Avoid words ending in ん (n)!</p></div>
+          <div class="tab-bar">
+            <span class="stat-chip">Chain: <strong id="shiritoriChain">1</strong></span>
+            <span class="stat-chip">Best: <strong id="shiritoriBest">0</strong></span>
+            <button class="tab-btn" onclick="resetShiritori()">New Game</button>
+          </div>
+        </div>
+        <div class="shiritori-box">
+          <div class="shiritori-prompt">Next word must start with: <span id="shiritoriNextChar" class="kana-badge">ご</span></div>
+          <div id="shiritoriList" class="shiritori-list"></div>
+          <div id="shiritoriStatus" class="status-msg"></div>
+          <form class="chat-input-bar" onsubmit="submitShiritori(event)">
+            <input type="text" id="shiritoriInput" placeholder="Type Hiragana or Romaji (e.g. gohan, neko)..." autocomplete="off" />
+            <button type="button" class="btn-secondary" onclick="giveShiritoriHint()">Hint</button>
+            <button type="submit" class="btn-primary">Play Word</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-progress" class="view">
+      <div class="container page-pad">
+        <div class="progress-banner" id="progressBanner"></div>
+        <div class="section-subhead"><h3>JLPT N5 – N1 Level Tracker</h3><p>See exactly how far you have reached in each JLPT level</p></div>
+        <div class="level-tracker-grid" id="levelTrackerGrid"></div>
+        <div class="history-card">
+          <div class="history-head">
+            <div><h3>Practice History</h3><p>Every speaking turn, quiz, vocabulary word, verb drill, and Shiritori session you complete</p></div>
+            <div class="level-filter" id="historyFilterBtns"></div>
+          </div>
+          <div id="practiceHistoryList" class="history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-about" class="view">
+      <div class="container page-pad">
+        <div class="about-card">
+          <h2>About AI Japanese Tutor</h2>
+          <p>100% standalone HTML/CSS/JavaScript Japanese learning app. All your JLPT N5–N1 progress, XP level, and practice history are saved automatically in your browser.</p>
+          <div class="about-stats" id="aboutStats"></div>
+          <div class="about-actions">
+            <button class="btn-primary" onclick="navigate('progress')">View My Progress &amp; Level</button>
+            <button class="btn-danger" onclick="confirmResetProgress()">Reset All Progress</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong class="brand-sm">AI Japanese Tutor</strong><p>Interactive Japanese speaking, JLPT grammar, vocabulary, verb conjugations, and word games.</p></div>
+      <div class="footer-links">
+        <button onclick="navigate('voice', 'open')">Voice Chat</button>
+        <button onclick="navigate('grammar', 'browse')">Grammar</button>
+        <button onclick="navigate('vocabulary', 'ALL')">Vocabulary</button>
+        <button onclick="navigate('verbs', 'practice')">Conjugation</button>
+        <button onclick="navigate('games')">Shiritori</button>
+        <button onclick="navigate('progress')">My Progress</button>
+        <button onclick="navigate('about')">About</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'ai_jp_tutor_frontend_v1';
+    const GRAMMAR_DATA = [
+      { id:'g1', level:'N5', pattern:'〜は〜です', reading:'wa ... desu', meaning:'X is Y (polite)', formation:'Noun A + は + Noun B + です', desc:'Marks the topic with は and ends politely with です.', exJp:'私は学生です。', exEn:'I am a student.' },
+      { id:'g2', level:'N5', pattern:'〜ています', reading:'te imasu', meaning:'Ongoing action / state', formation:'Verb て-form + います', desc:'Expresses an action happening right now or a continuing state.', exJp:'今、日本語を勉強しています。', exEn:'I am studying Japanese right now.' },
+      { id:'g3', level:'N4', pattern:'〜てもいいですか', reading:'te mo ii desu ka', meaning:'May I ...?', formation:'Verb て-form + もいいですか', desc:'Politely asks permission to do something.', exJp:'ここに座ってもいいですか。', exEn:'May I sit here?' },
+      { id:'g4', level:'N4', pattern:'〜なければならない', reading:'nakereba naranai', meaning:'Must / have to', formation:'Verb ない-stem + なければならない', desc:'Indicates obligation or necessity.', exJp:'明日早く起きなければなりません。', exEn:'I must wake up early tomorrow.' },
+      { id:'g5', level:'N3', pattern:'〜ことにする', reading:'koto ni suru', meaning:'Decide to ...', formation:'Verb Dictionary/ない + ことにする', desc:'Expresses a personal decision made by the speaker.', exJp:'毎日三十分歩くことにしました。', exEn:'I decided to walk 30 minutes every day.' },
+      { id:'g6', level:'N3', pattern:'〜わけではない', reading:'wake de wa nai', meaning:'It does not mean that ...', formation:'Plain form + わけではない', desc:'Softens a denial or clears up a misunderstanding.', exJp:'嫌いなわけではありません。', exEn:'It is not that I dislike it.' },
+      { id:'g7', level:'N2', pattern:'〜に違いない', reading:'ni chigai nai', meaning:'Must be / no doubt', formation:'Plain form + に違いない', desc:'Expresses strong conviction based on reasoning.', exJp:'彼はもう駅に着いたに違いない。', exEn:'He must have arrived at the station already.' },
+      { id:'g8', level:'N2', pattern:'〜にもかかわらず', reading:'ni mo kakawarazu', meaning:'Despite / in spite of', formation:'Noun / Plain form + にもかかわらず', desc:'Shows a surprising contrast despite a condition.', exJp:'大雨にもかかわらず、試合は行われた。', exEn:'Despite the heavy rain, the match was held.' },
+      { id:'g9', level:'N1', pattern:'〜ざるを得ない', reading:'zaru o enai', meaning:'Cannot help but / forced to', formation:'Verb ない-stem + ざるを得ない', desc:'Formal expression for having no other choice.', exJp:'計画を変更せざるを得なかった。', exEn:'We had no choice but to change the plan.' },
+      { id:'g10', level:'N1', pattern:'〜を余儀なくされる', reading:'o yoginaku sareru', meaning:'Be forced to', formation:'Noun + を余儀なくされる', desc:'Formal expression when circumstances force an action.', exJp:'台風でイベントの中止を余儀なくされた。', exEn:'The typhoon forced cancellation of the event.' }
+    ];
+    const QUIZ_DATA = [
+      { level:'N5', prompt:'私（　）毎日日本語を勉強します。', en:'I study Japanese every day.', options:['は','を','に','で'], correct:0, exp:'は marks the topic of the sentence.' },
+      { level:'N5', prompt:'コーヒーを飲み（　）です。', en:'I want to drink coffee.', options:['たい','て','ない','た'], correct:0, exp:'Verb ます-stem + たい expresses "want to do".' },
+      { level:'N4', prompt:'写真を撮っ（　）いいですか。', en:'May I take a photo?', options:['ても','たら','のに','から'], correct:0, exp:'て-form + もいいですか asks permission.' },
+      { level:'N3', prompt:'健康のために、毎日走る（　）にしました。', en:'I decided to run every day.', options:['こと','もの','ところ','はず'], correct:0, exp:'Verb + ことにする means "decide to do".' },
+      { level:'N2', prompt:'雨（　）、たくさんの人が来た。', en:'Despite the rain, many people came.', options:['にもかかわらず','によって','にとって','ばかりに'], correct:0, exp:'にもかかわらず means "despite".' },
+      { level:'N1', prompt:'予算不足のため、計画を中止（　）。', en:'We had no choice but to cancel.', options:['せざるを得ない','するわけだ','してもいい','することにした'], correct:0, exp:'する becomes せざるを得ない.' }
+    ];
+    const VOCAB_DATA = [
+      { id:'v1', level:'N5', word:'食べる', reading:'たべる', romaji:'taberu', meaning:'to eat', ex:'朝ごはんを食べます。' },
+      { id:'v2', level:'N5', word:'学校', reading:'がっこう', romaji:'gakkou', meaning:'school', ex:'毎日学校へ行きます。' },
+      { id:'v3', level:'N5', word:'友達', reading:'ともだち', romaji:'tomodachi', meaning:'friend', ex:'友達と映画を見ます。' },
+      { id:'v4', level:'N4', word:'経験', reading:'けいけん', romaji:'keiken', meaning:'experience', ex:'いい経験になりました。' },
+      { id:'v5', level:'N4', word:'準備', reading:'じゅんび', romaji:'junbi', meaning:'preparation', ex:'旅行の準備をします。' },
+      { id:'v6', level:'N4', word:'約束', reading:'やくそく', romaji:'yakusoku', meaning:'promise / appointment', ex:'約束を守ります。' },
+      { id:'v7', level:'N3', word:'影響', reading:'えいきょう', romaji:'eikyou', meaning:'influence / effect', ex:'天気は予定に影響します。' },
+      { id:'v8', level:'N3', word:'努力', reading:'どりょく', romaji:'doryoku', meaning:'effort', ex:'毎日の努力が大切です。' },
+      { id:'v9', level:'N2', word:'把握', reading:'はあく', romaji:'haaku', meaning:'grasp / understand fully', ex:'状況を正確に把握する。' },
+      { id:'v10', level:'N2', word:'維持', reading:'いじ', romaji:'iji', meaning:'maintenance / preserve', ex:'高い品質を維持します。' },
+      { id:'v11', level:'N1', word:'懸念', reading:'けねん', romaji:'kenen', meaning:'concern / worry (formal)', ex:'安全面での懸念がある。' },
+      { id:'v12', level:'N1', word:'顕著', reading:'けんちょ', romaji:'kencho', meaning:'remarkable / conspicuous', ex:'顕著な成長が見られた。' }
+    ];
+    const VERB_DATA = [
+      { id:'vb1', level:'N5', dict:'食べる', reading:'たべる', group:'Ichidan', meaning:'to eat', forms:{ Polite:'たべます', Negative:'たべない', Past:'たべた', 'Te-form':'たべて', Potential:'たべられる' } },
+      { id:'vb2', level:'N5', dict:'飲む', reading:'のむ', group:'Godan', meaning:'to drink', forms:{ Polite:'のみます', Negative:'のまない', Past:'のんだ', 'Te-form':'のんで', Potential:'のめる' } },
+      { id:'vb3', level:'N5', dict:'行く', reading:'いく', group:'Godan', meaning:'to go', forms:{ Polite:'いきます', Negative:'いかない', Past:'いった', 'Te-form':'いって', Potential:'いける' } },
+      { id:'vb4', level:'N5', dict:'見る', reading:'みる', group:'Ichidan', meaning:'to see / watch', forms:{ Polite:'みます', Negative:'みない', Past:'みた', 'Te-form':'みて', Potential:'みられる' } },
+      { id:'vb5', level:'N4', dict:'書く', reading:'かく', group:'Godan', meaning:'to write', forms:{ Polite:'かきます', Negative:'かかない', Past:'かいた', 'Te-form':'かいて', Potential:'かける' } },
+      { id:'vb6', level:'N4', dict:'話す', reading:'はなす', group:'Godan', meaning:'to speak', forms:{ Polite:'はなします', Negative:'はなさない', Past:'はなした', 'Te-form':'はなして', Potential:'はなせる' } },
+      { id:'vb7', level:'N5', dict:'する', reading:'する', group:'Irregular', meaning:'to do', forms:{ Polite:'します', Negative:'しない', Past:'した', 'Te-form':'して', Potential:'できる' } },
+      { id:'vb8', level:'N5', dict:'来る', reading:'くる', group:'Irregular', meaning:'to come', forms:{ Polite:'きます', Negative:'こない', Past:'きた', 'Te-form':'きて', Potential:'こられる' } }
+    ];
+    const ROLEPLAYS = [
+      { id:'cafe', level:'N5', title:'Tokyo Cafe Order', desc:'Order a drink politely', starterJp:'いらっしゃいませ！ご注文はお決まりですか？', starterRo:'Irasshaimase! Go-chuumon wa okimari desu ka?', starterEn:'Welcome! Have you decided on your order?', replies:['コーヒーを一つください','抹茶ラテをお願いします','メニューを見せてください'] },
+      { id:'station', level:'N4', title:'Train Station Help', desc:'Ask directions to Shinjuku', starterJp:'すみません、何かお困りですか？', starterRo:'Sumimasen, nanika okomari desu ka?', starterEn:'Excuse me, do you need any help?', replies:['新宿駅へはどう行きますか','切符はどこで買えますか','ありがとうございます'] },
+      { id:'restaurant', level:'N3', title:'Izakaya Dinner', desc:'Ask for recommendations', starterJp:'こんばんは！何名様ですか？おすすめもありますよ。', starterRo:'Konbanwa! Nanmei-sama desu ka? Osusume mo arimasu yo.', starterEn:'Good evening! How many people?', replies:['二人です。おすすめは何ですか','ラーメンと餃子をお願いします','お会計をお願いします'] },
+      { id:'keigo', level:'N1', title:'Business Keigo Meeting', desc:'Formal client greeting (N1)', starterJp:'本日はお忙しい中、お越しいただきありがとうございます。', starterRo:'Honjitsu wa oisogashii naka, okoshi itadaki arigatou gozaimasu.', starterEn:'Thank you for visiting us today.', replies:['こちらこそ、お招きいただきありがとうございます','本日の資料をお持ちいたしました','よろしくお願いいたします'] }
+    ];
+    const SHIRITORI_DICT = [
+      { kanji:'林檎', kana:'りんご', en:'apple' },{ kanji:'ご飯', kana:'ごはん', en:'rice' },{ kanji:'ゴリラ', kana:'ごりら', en:'gorilla' },
+      { kanji:'ラジオ', kana:'らじお', en:'radio' },{ kanji:'お茶', kana:'おちゃ', en:'tea' },{ kanji:'猫', kana:'ねこ', en:'cat' },
+      { kanji:'声', kana:'こえ', en:'voice' },{ kanji:'駅', kana:'えき', en:'station' },{ kanji:'切符', kana:'きっぷ', en:'ticket' },
+      { kanji:'留守', kana:'るす', en:'absence' },{ kanji:'寿司', kana:'すし', en:'sushi' },{ kanji:'仕事', kana:'しごと', en:'work' },
+      { kanji:'友達', kana:'ともだち', en:'friend' },{ kanji:'地図', kana:'ちず', en:'map' },{ kanji:'花', kana:'はな', en:'flower' },
+      { kanji:'夏', kana:'なつ', en:'summer' },{ kanji:'月', kana:'つき', en:'moon' },{ kanji:'木', kana:'き', en:'tree' },
+      { kanji:'雨', kana:'あめ', en:'rain' },{ kanji:'眼鏡', kana:'めがね', en:'glasses' },{ kanji:'犬', kana:'いぬ', en:'dog' },
+      { kanji:'海', kana:'うみ', en:'sea' },{ kanji:'水', kana:'みず', en:'water' },{ kanji:'空', kana:'そら', en:'sky' },
+      { kanji:'山', kana:'やま', en:'mountain' },{ kanji:'窓', kana:'まど', en:'window' },{ kanji:'机', kana:'つくえ', en:'desk' },
+      { kanji:'桜', kana:'さくら', en:'cherry blossom' },{ kanji:'日本語', kana:'にほんご', en:'Japanese' },{ kanji:'学校', kana:'がっこう', en:'school' }
+    ];
+
+    const DEFAULT_PROGRESS = { masteredVocab:[], studiedGrammar:[], quizCorrect:0, quizTotal:0, verbBestStreak:0, shiritoriBest:0, speakingTurns:0, xp:0, history:[] };
+    function loadProgress() { try { const r = localStorage.getItem(STORAGE_KEY); return r ? { ...DEFAULT_PROGRESS, ...JSON.parse(r) } : { ...DEFAULT_PROGRESS, history:[] }; } catch { return { ...DEFAULT_PROGRESS, history:[] }; } }
+    let progress = loadProgress();
+    function saveProgress() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch {} }
+    function logPractice(category, title, detail, level, xpGain) {
+      progress.xp = (progress.xp || 0) + xpGain;
+      const time = new Date().toLocaleString([], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+      progress.history.unshift({ category, title, detail, level, xp:xpGain, time });
+      progress.history = progress.history.slice(0, 60);
+      saveProgress();
+    }
+
+    const LEVELS = [
+      { level:'N5', title:'N5 Beginner', minXp:0 }, { level:'N4', title:'N4 Elementary', minXp:150 },
+      { level:'N3', title:'N3 Intermediate', minXp:350 }, { level:'N2', title:'N2 Upper-Intermediate', minXp:650 },
+      { level:'N1', title:'N1 Advanced Mastery', minXp:1000 }
+    ];
+    function getLevelInfo(xp) {
+      let idx = 0; for (let i = LEVELS.length - 1; i >= 0; i--) { if (xp >= LEVELS[i].minXp) { idx = i; break; } }
+      const cur = LEVELS[idx], next = LEVELS[idx + 1] || null;
+      if (!next) return { cur, next:null, pct:100, needed:0 };
+      return { cur, next, pct:Math.min(100, Math.round(((xp - cur.minXp) / (next.minXp - cur.minXp)) * 100)), needed:next.minXp - xp };
+    }
+    function speakJapanese(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = 0.95; window.speechSynthesis.speak(u);
+    }
+    const ROMAJI_MAP = { shi:'し',chi:'ち',tsu:'つ',sha:'しゃ',shu:'しゅ',sho:'しょ',cha:'ちゃ',chu:'ちゅ',cho:'ちょ',ka:'か',ki:'き',ku:'く',ke:'け',ko:'こ',sa:'さ',su:'す',se:'せ',so:'そ',ta:'た',te:'て',to:'と',na:'な',ni:'に',nu:'ぬ',ne:'ね',no:'の',ha:'は',hi:'ひ',fu:'ふ',he:'へ',ho:'ほ',ma:'ま',mi:'み',mu:'む',me:'め',mo:'も',ya:'や',yu:'ゆ',yo:'よ',ra:'ら',ri:'り',ru:'る',re:'れ',ro:'ろ',wa:'わ',wo:'を',ga:'が',gi:'ぎ',gu:'ぐ',ge:'げ',go:'ご',za:'ざ',ji:'じ',zu:'ず',ze:'ぜ',zo:'ぞ',da:'だ',de:'で',do:'ど',ba:'ば',bi:'び',bu:'ぶ',be:'べ',bo:'ぼ',pa:'ぱ',pi:'ぴ',pu:'ぷ',pe:'ぺ',po:'ぽ',a:'あ',i:'い',u:'う',e:'え',o:'お',nn:'ん' };
+    function romajiToHiragana(input) {
+      let s = input.toLowerCase().trim(), out = '', i = 0;
+      while (i < s.length) {
+        if (s[i] === s[i + 1] && 'kstpgzdbcpfr'.includes(s[i])) { out += 'っ'; i++; continue; }
+        if (ROMAJI_MAP[s.slice(i, i + 3)]) { out += ROMAJI_MAP[s.slice(i, i + 3)]; i += 3; }
+        else if (ROMAJI_MAP[s.slice(i, i + 2)]) { out += ROMAJI_MAP[s.slice(i, i + 2)]; i += 2; }
+        else if (s[i] === 'n' && (!s[i + 1] || !'aiueoyn'.includes(s[i + 1]))) { out += 'ん'; i++; }
+        else if (ROMAJI_MAP[s[i]]) { out += ROMAJI_MAP[s[i]]; i++; }
+        else { out += s[i]; i++; }
+      }
+      return out;
+    }
+
+    let grammarLevel='ALL', grammarTab='browse', quizIndex=0, quizAnswered=false;
+    let vocabLevel='ALL', vocabTab='list', flashIndex=0, flashFlipped=false;
+    let verbTab='list', verbStreak=0, currentVerbQ=null;
+    let voiceTab='open', currentRoleplay=ROLEPLAYS[0], historyFilter='ALL';
+    let chatHistory=[], recognition=null, shiritoriWords=[{ kanji:'林檎', kana:'りんご', en:'apple', by:'ai' }];
+
+    function closeMenus() { document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open')); document.getElementById('navLinks').classList.remove('open'); }
+    function toggleDropdown(id, e) { e.stopPropagation(); const t = document.getElementById(id), w = t.classList.contains('open'); document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open')); if (!w) t.classList.add('open'); }
+    function toggleMobileMenu() { document.getElementById('navLinks').classList.toggle('open'); }
+    document.addEventListener('click', closeMenus);
+
+    function navigate(page, opt) {
+      closeMenus();
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + page).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      window.scrollTo({ top:0, behavior:'smooth' });
+      if (page === 'voice') setVoiceTab(opt || 'open');
+      if (page === 'grammar') setGrammarTab(opt || 'browse');
+      if (page === 'vocabulary') { vocabLevel = opt || 'ALL'; renderVocab(); }
+      if (page === 'verbs') setVerbTab(opt || 'list');
+      if (page === 'games') renderShiritori();
+      if (page === 'progress') renderProgress();
+      if (page === 'about') renderAbout();
+    }
+
+    function setVoiceTab(tab) {
+      voiceTab = tab;
+      document.getElementById('voiceTabOpen').classList.toggle('active', tab === 'open');
+      document.getElementById('voiceTabRole').classList.toggle('active', tab === 'roleplay');
+      const p = document.getElementById('roleplayPicker');
+      p.classList.toggle('hidden', tab !== 'roleplay');
+      if (tab === 'roleplay') p.innerHTML = ROLEPLAYS.map(rp => `<button class="rp-card ${rp.id === currentRoleplay.id ? 'active' : ''}" onclick="selectRoleplay('${rp.id}')"><span class="badge">${rp.level}</span><strong>${rp.title}</strong><span>${rp.desc}</span></button>`).join('');
+      resetVoiceChat();
+    }
+    function selectRoleplay(id) { currentRoleplay = ROLEPLAYS.find(r => r.id === id) || ROLEPLAYS[0]; setVoiceTab('roleplay'); }
+    function resetVoiceChat() {
+      const lvl = document.getElementById('voiceLevel').value;
+      if (voiceTab === 'roleplay') { chatHistory = [{ role:'ai', jp:currentRoleplay.starterJp, ro:currentRoleplay.starterRo, en:currentRoleplay.starterEn }]; renderQuickReplies(currentRoleplay.replies); }
+      else { chatHistory = [{ role:'ai', jp:`こんにちは！ゆき先生です。JLPT ${lvl} の日本語を一緒に練習しましょう！`, ro:`Konnichiwa! Yuki-sensei desu. JLPT ${lvl} no nihongo o issho ni renshuu shimashou!`, en:`Hello! I am Yuki-sensei. Let's practice JLPT ${lvl} Japanese!` }]; renderQuickReplies(['こんにちは！元気です','日本語を勉強しています','ラーメンを食べました','ありがとうございます']); }
+      renderChat();
+    }
+    function renderQuickReplies(list) { document.getElementById('quickReplies').innerHTML = list.map(t => `<button type="button" onclick="useQuickReply('${t}')">${t}</button>`).join(''); }
+    function useQuickReply(text) { document.getElementById('chatInput').value = text; sendVoiceMessage(); }
+    function generateLocalReply(userText, lvl) {
+      const t = userText.toLowerCase();
+      if (t.includes('こんにちは') || t.includes('konnichiwa') || t.includes('hello')) return { jp:'こんにちは！今日も日本語の練習を頑張っていいですね。趣味は何ですか？', ro:'Konnichiwa! Shumi wa nan desu ka?', en:'Hello! Great job practicing Japanese today. What are your hobbies?' };
+      if (t.includes('コーヒー') || t.includes('coffee') || t.includes('ラテ') || t.includes('ください') || t.includes('お願い')) return { jp:'かしこまりました！すぐにお持ちします。ほかに何かいかがですか？', ro:'Kashikomarimashita! Sugu ni omochi shimasu.', en:'Certainly! I will bring it right away. Anything else?' };
+      if (t.includes('駅') || t.includes('切符') || t.includes('新宿') || t.includes('どこ')) return { jp:'まっすぐ行って、次の角を右に曲がるとすぐ見えますよ！', ro:'Massugu itte, tsugi no kado o migi ni magaru to sugu miemasu yo!', en:'Go straight and turn right at the next corner!' };
+      if (t.includes('食べ') || t.includes('ラーメン') || t.includes('寿司')) return { jp:'おいしそうですね！日本の食べ物の中で、何が一番好きですか？', ro:'Oishisou desu ne! Nani ga ichiban suki desu ka?', en:'Sounds delicious! What Japanese food do you like best?' };
+      if (t.includes('勉強') || t.includes('日本語')) return { jp:`素晴らしいです！JLPT ${lvl} に向かって毎日少しずつ続けましょう！`, ro:`Subarashii desu! JLPT ${lvl} ni mukatte ganbarimashou!`, en:`Wonderful! Let's keep studying toward JLPT ${lvl} every day!` };
+      if (t.includes('ありがとう') || t.includes('arigatou')) return { jp:'どういたしまして！またいつでも話しましょうね。', ro:'Douitashimashite! Mata hanashimashou ne.', en:'You are welcome! Let us chat anytime.' };
+      return { jp:`なるほど、「${userText}」ですね！とても自然な表現です。もう少し教えていただけますか？`, ro:'Naruhodo! Totemo shizen na hyougen desu.', en:`I see, "${userText}"! Very natural Japanese. Tell me more!` };
+    }
+    function sendVoiceMessage(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('chatInput'), text = input.value.trim();
+      if (!text) return; input.value = '';
+      chatHistory.push({ role:'user', jp:text });
+      const lvl = document.getElementById('voiceLevel').value, reply = generateLocalReply(text, lvl);
+      chatHistory.push({ role:'ai', ...reply });
+      progress.speakingTurns = (progress.speakingTurns || 0) + 1;
+      logPractice('Speaking', `Voice Chat Turn #${progress.speakingTurns}`, `Practiced: "${text.slice(0,40)}"`, lvl, 20);
+      renderChat(); speakJapanese(reply.jp);
+    }
+    function renderChat() {
+      const el = document.getElementById('chatMessages');
+      el.innerHTML = chatHistory.map(m => m.role === 'user' ? `<div class="msg user">${m.jp}</div>` : `<div class="msg ai"><div><strong>${m.jp}</strong></div><div class="meta">${m.ro}</div><div class="meta">${m.en}</div><button class="btn-sm" style="margin-top:6px" onclick="speakJapanese('${m.jp.replace(/'/g,'')}')">🔊 Listen</button></div>`).join('');
+      el.scrollTop = el.scrollHeight;
+    }
+    function toggleMic() {
+      const S = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!S) { alert('Voice input works best in Chrome or Edge.'); return; }
+      const btn = document.getElementById('micBtn');
+      if (recognition) { recognition.stop(); recognition = null; btn.classList.remove('listening'); return; }
+      recognition = new S(); recognition.lang = 'ja-JP'; btn.classList.add('listening');
+      recognition.onresult = ev => { document.getElementById('chatInput').value = ev.results[0][0].transcript; sendVoiceMessage(); };
+      recognition.onend = () => { btn.classList.remove('listening'); recognition = null; };
+      recognition.start();
+    }
+
+    function renderLevelPills(id, cur, fn) { document.getElementById(id).innerHTML = ['ALL','N5','N4','N3','N2','N1'].map(l => `<button class="filter-btn ${cur === l ? 'active' : ''}" onclick="${fn}('${l}')">${l === 'ALL' ? 'All Levels' : l}</button>`).join(''); }
+    function setGrammarTab(tab) { grammarTab = tab; document.getElementById('gramTabBrowse').classList.toggle('active', tab === 'browse'); document.getElementById('gramTabQuiz').classList.toggle('active', tab === 'practice'); document.getElementById('grammarBrowseArea').classList.toggle('hidden', tab !== 'browse'); document.getElementById('grammarQuizArea').classList.toggle('hidden', tab !== 'practice'); renderGrammar(); }
+    function setGrammarLevel(lvl) { grammarLevel = lvl; quizIndex = 0; quizAnswered = false; renderGrammar(); }
+    function renderGrammar() {
+      renderLevelPills('grammarLevels', grammarLevel, 'setGrammarLevel');
+      const q = (document.getElementById('grammarSearch').value || '').toLowerCase();
+      if (grammarTab === 'browse') {
+        const items = GRAMMAR_DATA.filter(g => (grammarLevel === 'ALL' || g.level === grammarLevel) && (g.pattern.toLowerCase().includes(q) || g.meaning.toLowerCase().includes(q) || g.reading.toLowerCase().includes(q)));
+        document.getElementById('grammarBrowseArea').innerHTML = items.map(g => { const d = progress.studiedGrammar.includes(g.id); return `<div class="item-card"><div class="item-top"><div><div class="jp-main">${g.pattern}</div><div class="jp-sub">${g.reading}</div></div><span class="badge">${g.level}</span></div><div class="meaning">${g.meaning}</div><div class="desc"><strong>Formation:</strong> ${g.formation}</div><div class="desc">${g.desc}</div><div class="example-box"><div><strong>${g.exJp}</strong></div><div class="desc">${g.exEn}</div></div><div class="item-actions"><button class="btn-sm" onclick="speakJapanese('${g.exJp}')">🔊 Listen</button><button class="btn-sm ${d ? 'done' : ''}" onclick="toggleGrammarDone('${g.id}')">${d ? '✓ Studied' : '+ Mark Studied'}</button></div></div>`; }).join('');
+      } else renderGrammarQuiz();
+    }
+    function toggleGrammarDone(id) { const g = GRAMMAR_DATA.find(x => x.id === id), i = progress.studiedGrammar.indexOf(id); if (i >= 0) { progress.studiedGrammar.splice(i, 1); saveProgress(); } else { progress.studiedGrammar.push(id); logPractice('Grammar', `Studied ${g.pattern}`, g.meaning, g.level, 15); } renderGrammar(); }
+    function renderGrammarQuiz() {
+      const pool = QUIZ_DATA.filter(x => grammarLevel === 'ALL' || x.level === grammarLevel), q = pool[quizIndex % pool.length];
+      document.getElementById('grammarQuizArea').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="badge">${q.level} Grammar Quiz</span><span class="desc">Question ${(quizIndex % pool.length) + 1} of ${pool.length}</span></div><div class="jp-main" style="margin-bottom:6px">${q.prompt}</div><div class="desc">${q.en}</div><div class="quiz-options">${q.options.map((o, i) => `<button class="quiz-opt" id="qopt-${i}" onclick="answerGrammarQuiz(${i},${q.correct},'${q.level}','${q.exp.replace(/'/g,'')}')">${o}</button>`).join('')}</div><div id="quizFeedback"></div>`;
+    }
+    function answerGrammarQuiz(c, okIdx, lvl, exp) {
+      if (quizAnswered) return; quizAnswered = true; const ok = c === okIdx;
+      document.getElementById('qopt-' + okIdx).classList.add('correct'); if (!ok) document.getElementById('qopt-' + c).classList.add('wrong');
+      progress.quizTotal++; if (ok) progress.quizCorrect++;
+      logPractice('Grammar', ok ? 'Grammar Quiz — Correct' : 'Grammar Quiz — Reviewed', exp, lvl, ok ? 20 : 5);
+      document.getElementById('quizFeedback').innerHTML = `<div class="feedback-box ${ok ? 'ok' : 'err'}"><strong>${ok ? 'Correct! (+20 XP)' : 'Not quite (+5 XP)'}</strong><br/>${exp}</div><button class="btn-primary" style="margin-top:12px" onclick="nextGrammarQuiz()">Next Question →</button>`;
+    }
+    function nextGrammarQuiz() { quizIndex++; quizAnswered = false; renderGrammarQuiz(); }
+
+    function setVocabTab(tab) { vocabTab = tab; document.getElementById('vocabTabList').classList.toggle('active', tab === 'list'); document.getElementById('vocabTabFlash').classList.toggle('active', tab === 'flash'); document.getElementById('vocabListArea').classList.toggle('hidden', tab !== 'list'); document.getElementById('vocabFlashArea').classList.toggle('hidden', tab !== 'flash'); renderVocab(); }
+    function setVocabLevel(lvl) { vocabLevel = lvl; flashIndex = 0; flashFlipped = false; renderVocab(); }
+    function renderVocab() {
+      renderLevelPills('vocabLevels', vocabLevel, 'setVocabLevel');
+      const q = (document.getElementById('vocabSearch').value || '').toLowerCase();
+      const list = VOCAB_DATA.filter(v => (vocabLevel === 'ALL' || v.level === vocabLevel) && (v.word.includes(q) || v.reading.includes(q) || v.romaji.includes(q) || v.meaning.toLowerCase().includes(q)));
+      if (vocabTab === 'list') {
+        document.getElementById('vocabListArea').innerHTML = list.map(v => { const d = progress.masteredVocab.includes(v.id); return `<div class="item-card"><div class="item-top"><div><div class="jp-main">${v.word}</div><div class="jp-sub">${v.reading} · ${v.romaji}</div></div><span class="badge">${v.level}</span></div><div class="meaning">${v.meaning}</div><div class="example-box">${v.ex}</div><div class="item-actions"><button class="btn-sm" onclick="speakJapanese('${v.word}')">🔊 Word</button><button class="btn-sm ${d ? 'done' : ''}" onclick="toggleVocabMastered('${v.id}')">${d ? '✓ Mastered' : '+ Master'}</button></div></div>`; }).join('');
+      } else {
+        const v = list[flashIndex % Math.max(list.length, 1)]; if (!v) { document.getElementById('vocabFlashArea').innerHTML = '<p>No words match.</p>'; return; }
+        const d = progress.masteredVocab.includes(v.id);
+        document.getElementById('vocabFlashArea').innerHTML = `<div class="flashcard" onclick="flipFlashcard()"><span class="badge">${v.level}</span><div class="jp-main" style="font-size:2.4rem">${v.word}</div>${flashFlipped ? `<div class="jp-sub" style="font-size:1.1rem">${v.reading} (${v.romaji})</div><div class="meaning" style="font-size:1.2rem">${v.meaning}</div><div class="desc">${v.ex}</div>` : `<div class="desc">Tap card to reveal reading &amp; meaning</div>`}</div><div class="flash-controls"><button class="btn-secondary" onclick="speakJapanese('${v.word}')">🔊 Listen</button><button class="btn-sm ${d ? 'done' : ''}" onclick="toggleVocabMastered('${v.id}')">${d ? '✓ Mastered' : '+ Mark Mastered'}</button><button class="btn-primary" onclick="nextFlashcard()">Next Card →</button></div>`;
+      }
+    }
+    function flipFlashcard() { flashFlipped = !flashFlipped; renderVocab(); }
+    function nextFlashcard() { flashIndex++; flashFlipped = false; renderVocab(); }
+    function toggleVocabMastered(id) { const v = VOCAB_DATA.find(x => x.id === id), i = progress.masteredVocab.indexOf(id); if (i >= 0) { progress.masteredVocab.splice(i, 1); saveProgress(); } else { progress.masteredVocab.push(id); logPractice('Vocabulary', `Mastered ${v.word} (${v.reading})`, v.meaning, v.level, 15); } renderVocab(); }
+
+    function setVerbTab(tab) { verbTab = tab; document.getElementById('verbTabList').classList.toggle('active', tab === 'list'); document.getElementById('verbTabPractice').classList.toggle('active', tab === 'practice'); document.getElementById('verbListArea').classList.toggle('hidden', tab !== 'list'); document.getElementById('verbPracticeArea').classList.toggle('hidden', tab !== 'practice'); if (tab === 'list') renderVerbList(); else nextVerbDrill(); }
+    function renderVerbList() { document.getElementById('verbListArea').innerHTML = VERB_DATA.map(v => `<div class="item-card"><div class="item-top"><div><div class="jp-main">${v.dict}</div><div class="jp-sub">${v.reading} · ${v.group}</div></div><span class="badge">${v.level}</span></div><div class="meaning">${v.meaning}</div><table class="verb-table">${Object.entries(v.forms).map(([k,val]) => `<tr><td>${k}</td><td>${val}</td></tr>`).join('')}</table><div class="item-actions"><button class="btn-sm" onclick="speakJapanese('${v.dict}')">🔊 Listen</button></div></div>`).join(''); }
+    function nextVerbDrill() {
+      const v = VERB_DATA[Math.floor(Math.random() * VERB_DATA.length)], keys = Object.keys(v.forms), formName = keys[Math.floor(Math.random() * keys.length)];
+      currentVerbQ = { verb:v, formName, answer:v.forms[formName] };
+      document.getElementById('verbPracticeArea').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span class="badge">${v.level} · ${v.group}</span><span class="stat-chip">Streak: <strong>${verbStreak}</strong> · Best: <strong>${progress.verbBestStreak}</strong></span></div><div class="desc">Conjugate into <strong>${formName}</strong> (Hiragana or Romaji):</div><div class="jp-main" style="font-size:2rem;margin:10px 0">${v.dict} <span class="jp-sub">(${v.reading} — ${v.meaning})</span></div><form class="chat-input-bar" onsubmit="checkVerbAnswer(event)"><input type="text" id="verbInput" placeholder="e.g. tabemasu" oninput="previewVerbKana()" autocomplete="off" /><button type="submit" class="btn-primary">Check</button></form><div id="verbKanaPreview" class="desc" style="margin-top:6px"></div><div id="verbFeedback"></div>`;
+    }
+    function previewVerbKana() { const val = document.getElementById('verbInput').value; document.getElementById('verbKanaPreview').textContent = val ? `Hiragana preview: ${romajiToHiragana(val)}` : ''; }
+    function checkVerbAnswer(e) {
+      e.preventDefault(); const raw = document.getElementById('verbInput').value.trim(); if (!raw || !currentVerbQ) return;
+      const ok = romajiToHiragana(raw) === currentVerbQ.answer || raw === currentVerbQ.answer;
+      if (ok) { verbStreak++; progress.verbBestStreak = Math.max(progress.verbBestStreak, verbStreak); } else verbStreak = 0;
+      logPractice('Conjugation', ok ? `Verb ${currentVerbQ.verb.dict} (${currentVerbQ.formName}) ✓` : `Reviewed ${currentVerbQ.verb.dict}`, `Answer: ${currentVerbQ.answer}`, currentVerbQ.verb.level, ok ? 15 : 5);
+      document.getElementById('verbFeedback').innerHTML = `<div class="feedback-box ${ok ? 'ok' : 'err'}"><strong>${ok ? 'Correct! (+15 XP)' : `Answer: ${currentVerbQ.answer} (+5 XP)`}</strong></div><button class="btn-primary" style="margin-top:12px" onclick="nextVerbDrill()">Next Verb →</button>`;
+    }
+
+    function getLastKana(k) { const c = k.replace(/ー/g, ''); return c[c.length - 1] || 'あ'; }
+    function resetShiritori() { shiritoriWords = [{ kanji:'林檎', kana:'りんご', en:'apple', by:'ai' }]; document.getElementById('shiritoriStatus').textContent = ''; renderShiritori(); }
+    function renderShiritori() {
+      document.getElementById('shiritoriNextChar').textContent = getLastKana(shiritoriWords[shiritoriWords.length - 1].kana);
+      document.getElementById('shiritoriChain').textContent = shiritoriWords.length;
+      document.getElementById('shiritoriBest').textContent = progress.shiritoriBest;
+      document.getElementById('shiritoriList').innerHTML = shiritoriWords.map(w => `<div class="word-chip ${w.by}"><strong>${w.kanji}</strong> (${w.kana}) ${w.en ? `— ${w.en}` : ''}</div>`).join('');
+    }
+    function giveShiritoriHint() {
+      const need = getLastKana(shiritoriWords[shiritoriWords.length - 1].kana), used = new Set(shiritoriWords.map(w => w.kana));
+      const h = SHIRITORI_DICT.find(w => w.kana.startsWith(need) && !used.has(w.kana) && !w.kana.endsWith('ん'));
+      document.getElementById('shiritoriStatus').textContent = h ? `Hint: Try "${h.kana}" (${h.kanji} — ${h.en})` : `Try any word starting with "${need}"!`;
+    }
+    function submitShiritori(e) {
+      e.preventDefault(); const input = document.getElementById('shiritoriInput'), raw = input.value.trim(); if (!raw) return;
+      const kana = romajiToHiragana(raw), need = getLastKana(shiritoriWords[shiritoriWords.length - 1].kana), st = document.getElementById('shiritoriStatus');
+      if (!kana.startsWith(need)) { st.textContent = `Must start with "${need}"! (You typed: ${kana})`; return; }
+      if (kana.endsWith('ん')) { st.textContent = `"${kana}" ends in ん — Game Over!`; return; }
+      if (shiritoriWords.some(w => w.kana === kana)) { st.textContent = `"${kana}" already used!`; return; }
+      const m = SHIRITORI_DICT.find(w => w.kana === kana);
+      shiritoriWords.push({ kanji:m ? m.kanji : kana, kana, en:m ? m.en : 'Your word', by:'user' }); input.value = ''; st.textContent = '';
+      const nextNeed = getLastKana(kana), used = new Set(shiritoriWords.map(w => w.kana));
+      const ai = SHIRITORI_DICT.find(w => w.kana.startsWith(nextNeed) && !used.has(w.kana) && !w.kana.endsWith('ん'));
+      if (ai) { shiritoriWords.push({ ...ai, by:'ai' }); speakJapanese(ai.kana); } else st.textContent = 'You stumped the AI!';
+      progress.shiritoriBest = Math.max(progress.shiritoriBest, shiritoriWords.length);
+      logPractice('Shiritori', `Shiritori Chain: ${shiritoriWords.length} words`, `Played ${kana}`, 'General', 10);
+      renderShiritori();
+    }
+
+    function setHistoryFilter(cat) { historyFilter = cat; renderProgress(); }
+    function renderProgress() {
+      const info = getLevelInfo(progress.xp), acc = progress.quizTotal > 0 ? Math.round((progress.quizCorrect / progress.quizTotal) * 100) + '%' : '—';
+      document.getElementById('progressBanner').innerHTML = `<div><div style="font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#a5b8ff;font-weight:700">Your Japanese Level</div><h2>Current Level: ${info.cur.title}</h2><p style="font-size:.92rem;color:#dbe4ff">${info.next ? `You have earned <strong>${progress.xp} XP</strong>. Earn ${info.needed} more XP to unlock <strong>JLPT ${info.next.level}</strong>.` : `Top JLPT N1 Mastery reached with ${progress.xp} XP!`}</p><div class="xp-bar-wrap"><div class="xp-labels"><span>${info.cur.level}</span><span>${info.pct}%</span><span>${info.next ? info.next.level : 'MAX'}</span></div><div class="bar-track"><div class="bar-fill" style="width:${info.pct}%"></div></div></div></div><div class="banner-stats"><div class="b-stat"><span>Total XP</span><strong>${progress.xp}</strong></div><div class="b-stat"><span>Practices Logged</span><strong>${progress.history.length}</strong></div><div class="b-stat"><span>Quiz Accuracy</span><strong>${acc}</strong></div><div class="b-stat"><span>Best Verb Streak</span><strong>${progress.verbBestStreak}</strong></div></div>`;
+      document.getElementById('levelTrackerGrid').innerHTML = ['N5','N4','N3','N2','N1'].map(lvl => {
+        const vA = VOCAB_DATA.filter(v => v.level === lvl), gA = GRAMMAR_DATA.filter(g => g.level === lvl);
+        const vD = vA.filter(v => progress.masteredVocab.includes(v.id)).length, gD = gA.filter(g => progress.studiedGrammar.includes(g.id)).length;
+        const pct = (vA.length + gA.length) ? Math.round(((vD + gD) / (vA.length + gA.length)) * 100) : 0;
+        return `<div class="lvl-card ${info.cur.level === lvl ? 'current' : ''}"><div class="lvl-top"><span>JLPT ${lvl}</span><span style="color:#4353d8">${pct}%</span></div><div class="lvl-bar"><div style="width:${pct}%"></div></div><div class="lvl-meta"><span>Vocabulary</span><strong>${vD} / ${vA.length}</strong></div><div class="lvl-meta"><span>Grammar</span><strong>${gD} / ${gA.length}</strong></div><button class="btn-sm" onclick="navigate('vocabulary','${lvl}')">Study ${lvl} →</button></div>`;
+      }).join('');
+      document.getElementById('historyFilterBtns').innerHTML = ['ALL','Speaking','Grammar','Vocabulary','Conjugation','Shiritori'].map(c => `<button class="filter-btn ${historyFilter === c ? 'active' : ''}" onclick="setHistoryFilter('${c}')">${c === 'ALL' ? 'All' : c}</button>`).join('');
+      const items = historyFilter === 'ALL' ? progress.history : progress.history.filter(h => h.category === historyFilter);
+      document.getElementById('practiceHistoryList').innerHTML = items.length === 0 ? `<p class="desc" style="padding:24px 0;text-align:center">No practice logged yet. Try Voice Chat, Grammar Quiz, Vocabulary, Verb Drills, or Shiritori!</p>` : items.map(h => `<div class="history-row"><div><div class="history-title">${h.title}</div><div class="history-detail">${h.detail}</div><div class="history-time">${h.category} · ${h.level} · ${h.time}</div></div><div class="xp-gain">+${h.xp} XP</div></div>`).join('');
+    }
+    function renderAbout() {
+      const info = getLevelInfo(progress.xp);
+      document.getElementById('aboutStats').innerHTML = `<div class="about-stat"><span>Current Level</span><strong>${info.cur.level}</strong></div><div class="about-stat"><span>Total XP</span><strong>${progress.xp}</strong></div><div class="about-stat"><span>Mastered Vocab</span><strong>${progress.masteredVocab.length} / ${VOCAB_DATA.length}</strong></div><div class="about-stat"><span>Studied Grammar</span><strong>${progress.studiedGrammar.length} / ${GRAMMAR_DATA.length}</strong></div><div class="about-stat"><span>Speaking Turns</span><strong>${progress.speakingTurns}</strong></div><div class="about-stat"><span>Best Shiritori</span><strong>${progress.shiritoriBest}</strong></div>`;
+    }
+    function confirmResetProgress() { if (!confirm('Reset all progress?')) return; progress = { ...DEFAULT_PROGRESS, history:[] }; saveProgress(); renderAbout(); }
+
+    resetVoiceChat(); renderGrammar(); renderVocab(); renderVerbList(); renderShiritori(); renderProgress();
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Japanese Tutor — Master Japanese with AI-powered learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --indigo-900:#213bcc; --indigo-700:#3444d6; --indigo-600:#4353d8; --indigo-100:#e0e7ff; --bg-soft:#eef3ff; --text-dark:#111827; --text-muted:#5a657a; --border:#e2e8f0; --white:#ffffff; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Plus Jakarta Sans','Noto Sans JP',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg-soft); color:var(--text-dark); min-height:100vh; display:flex; flex-direction:column; line-height:1.5; }
+    main { flex:1; }
+    button { font-family:inherit; cursor:pointer; }
+    .hidden { display:none !important; }
+    .container { max-width:1280px; margin:0 auto; padding:0 24px; }
+    .container-hero { max-width:1152px; margin:0 auto; padding:0 24px; }
+
+    .navbar { background:var(--white); border-bottom:1px solid rgba(226,232,240,.85); position:sticky; top:0; z-index:50; }
+    .nav-inner { height:64px; display:flex; align-items:center; justify-content:flex-start; gap:32px; }
+    .brand { background:none; border:none; color:var(--indigo-600); font-size:1.25rem; font-weight:800; letter-spacing:-.02em; white-space:nowrap; }
+    .nav-links { display:flex; align-items:center; gap:6px; }
+    .nav-btn { background:transparent; border:none; padding:8px 14px; border-radius:6px; font-size:.88rem; font-weight:500; color:#374151; transition:background .15s,color .15s; white-space:nowrap; }
+    .nav-btn:hover { background:#f1f5f9; color:#2540d0; }
+    .nav-btn.active { background:var(--indigo-100); color:#3730a3; font-weight:600; }
+    .dropdown { position:relative; }
+    .dropdown-menu { display:none; position:absolute; top:calc(100% + 6px); left:0; min-width:210px; background:var(--white); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 28px rgba(15,23,42,.12); padding:6px; z-index:60; }
+    .dropdown-menu.open { display:flex; flex-direction:column; }
+    .dropdown-menu button { text-align:left; background:none; border:none; padding:10px 14px; border-radius:8px; font-size:.88rem; color:#334155; }
+    .dropdown-menu button:hover { background:#eef2ff; color:#3730a3; }
+    .mobile-toggle { display:none; margin-left:auto; background:none; border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:1.1rem; }
+
+    .view { display:none; }
+    .view.active { display:block; }
+    .page-pad { padding-top:36px; padding-bottom:56px; }
+
+    .hero { background:linear-gradient(125deg,#213bcc 0%,#3444d6 48%,#253dd1 100%); color:var(--white); padding:80px 0 88px; }
+    .hero-grid { display:grid; grid-template-columns:7fr 5fr; gap:48px; align-items:center; }
+    .hero-copy h1 { font-size:clamp(2.4rem,4.2vw,3.5rem); font-weight:800; line-height:1.12; letter-spacing:-.025em; }
+    .hero-line-1 { display:block; color:#ffffff; }
+    .hero-line-2 { display:block; color:#a5b8ff; }
+    .hero-sub { margin-top:24px; font-size:1.08rem; color:rgba(224,231,255,.92); max-width:560px; line-height:1.65; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:16px; margin-top:36px; }
+    .btn-white { background:var(--white); color:#2740c9; border:none; padding:14px 24px; border-radius:8px; font-weight:600; font-size:.95rem; display:inline-flex; align-items:center; gap:10px; box-shadow:0 2px 8px rgba(15,23,42,.12); }
+    .btn-white:hover { background:#eef2ff; }
+    .btn-outline { background:rgba(255,255,255,.1); color:var(--white); border:1px solid rgba(255,255,255,.5); padding:14px 24px; border-radius:8px; font-weight:600; font-size:.95rem; display:inline-flex; align-items:center; gap:10px; }
+    .btn-outline:hover { background:rgba(255,255,255,.2); }
+
+    .glass-card { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(14px); border-radius:16px; padding:24px; box-shadow:0 24px 48px rgba(20,32,122,.35); display:flex; flex-direction:column; gap:10px; }
+    .glass-card h3 { font-size:1rem; font-weight:500; color:rgba(255,255,255,.95); margin-bottom:6px; padding-left:4px; }
+    .quick-item { width:100%; display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.06); border-radius:12px; padding:13px 16px; color:var(--white); font-size:.9rem; font-weight:500; transition:background .15s; }
+    .quick-item:hover { background:rgba(255,255,255,.2); }
+    .q-left { display:flex; align-items:center; gap:14px; }
+    .q-icon { width:32px; height:32px; border-radius:8px; display:grid; place-items:center; flex-shrink:0; }
+    .q-sky { background:rgba(56,189,248,.2); color:#bae6fd; }
+    .q-indigo { background:rgba(165,180,252,.2); color:#c7d2fe; }
+    .q-pink { background:rgba(244,114,182,.2); color:#fbcfe8; }
+    .q-amber { background:rgba(251,191,36,.2); color:#fde68a; }
+    .q-emerald { background:rgba(52,211,153,.2); color:#a7f3d0; }
+    .q-arrow { color:rgba(255,255,255,.55); font-size:.95rem; }
+
+    .features-section { padding:72px 0 84px; background:var(--bg-soft); }
+    .section-header { text-align:center; max-width:680px; margin:0 auto 48px; }
+    .section-kicker { font-size:.75rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--indigo-600); margin-bottom:10px; }
+    .section-header h2 { font-size:clamp(1.9rem,3vw,2.35rem); font-weight:800; color:#111827; letter-spacing:-.02em; }
+    .section-sub { color:var(--text-muted); margin-top:10px; font-size:1.05rem; }
+
+    .features-grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:20px; }
+    .feature-card { background:var(--white); border-radius:12px; padding:22px; border:1px solid rgba(226,232,240,.8); border-top-width:6px; box-shadow:0 2px 8px rgba(15,23,42,.04); display:flex; flex-direction:column; transition:transform .2s,box-shadow .2s; }
+    .feature-card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(15,23,42,.08); }
+    .accent-blue { border-top-color:#2563eb; } .accent-indigo { border-top-color:#4f46e5; } .accent-pink { border-top-color:#ec4899; } .accent-purple { border-top-color:#9333ea; } .accent-green { border-top-color:#16a34a; }
+    .card-icon { width:44px; height:44px; border-radius:8px; display:grid; place-items:center; margin-bottom:20px; }
+    .blue { background:#eff6ff; color:#2563eb; } .indigo { background:#eef2ff; color:#4f46e5; } .pink { background:#fdf2f8; color:#db2777; } .purple { background:#faf5ff; color:#9333ea; } .green { background:#f0fdf4; color:#16a34a; }
+    .feature-card h3 { font-size:1.12rem; font-weight:700; color:#111827; margin-bottom:10px; }
+    .feature-card p { font-size:.88rem; color:#4b5563; line-height:1.6; flex:1; margin-bottom:22px; }
+    .card-links { display:flex; flex-direction:column; gap:10px; }
+    .card-links button { width:100%; display:flex; align-items:center; justify-content:space-between; background:none; border:none; font-weight:600; font-size:.82rem; text-align:left; padding:2px 0; }
+    .link-blue button { color:#2563eb; } .link-indigo button { color:#4f46e5; } .link-pink button { color:#db2777; } .link-purple button { color:#9333ea; } .link-green button { color:#16a34a; }
+
+    .page-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:22px; }
+    .page-head h2 { font-size:1.65rem; font-weight:800; }
+    .page-head p { color:var(--text-muted); font-size:.92rem; }
+    .tab-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .tab-btn { background:var(--white); border:1px solid var(--border); color:#334155; padding:8px 14px; border-radius:10px; font-size:.86rem; font-weight:600; }
+    .tab-btn.active { background:var(--indigo-600); color:var(--white); border-color:var(--indigo-600); }
+    .select-input,.search-input { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:.88rem; font-family:inherit; }
+    .search-input { min-width:240px; }
+    .filter-bar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-bottom:20px; }
+    .level-filter { display:flex; flex-wrap:wrap; gap:6px; }
+    .filter-btn { background:var(--white); border:1px solid var(--border); padding:6px 12px; border-radius:8px; font-size:.82rem; font-weight:600; color:#475569; }
+    .filter-btn.active { background:var(--indigo-600); color:var(--white); border-color:var(--indigo-600); }
+
+    .cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+    .item-card { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:10px; }
+    .item-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .jp-main { font-size:1.35rem; font-weight:800; color:var(--text-dark); }
+    .jp-sub { font-size:.84rem; color:var(--indigo-600); font-weight:600; }
+    .meaning { font-size:.94rem; font-weight:600; color:#1e293b; }
+    .desc { font-size:.85rem; color:var(--text-muted); }
+    .example-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; font-size:.85rem; }
+    .badge { background:var(--indigo-100); color:#3730a3; padding:3px 8px; border-radius:6px; font-size:.75rem; font-weight:700; }
+    .item-actions { display:flex; gap:8px; margin-top:auto; padding-top:6px; }
+    .btn-sm { background:#f1f5f9; border:1px solid var(--border); border-radius:8px; padding:6px 11px; font-size:.8rem; font-weight:600; color:#334155; }
+    .btn-sm.done { background:#dcfce7; border-color:#86efac; color:#166534; }
+    .btn-primary { background:var(--indigo-600); color:var(--white); border:none; padding:10px 18px; border-radius:10px; font-weight:600; font-size:.9rem; }
+    .btn-secondary { background:#e2e8f0; color:#1e293b; border:none; padding:10px 14px; border-radius:10px; font-weight:600; font-size:.88rem; }
+    .btn-danger { background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; padding:10px 16px; border-radius:10px; font-weight:600; font-size:.9rem; }
+
+    .roleplay-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-bottom:16px; }
+    .rp-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:left; }
+    .rp-card.active { border-color:var(--indigo-600); background:#eef2ff; }
+    .rp-card strong { display:block; font-size:.9rem; }
+    .rp-card span { font-size:.78rem; color:var(--text-muted); }
+
+    .chat-box,.shiritori-box,.quiz-box,.about-card { background:var(--white); border:1px solid var(--border); border-radius:16px; padding:20px; }
+    .chat-messages { min-height:300px; max-height:420px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding-bottom:14px; }
+    .msg { max-width:85%; padding:12px 15px; border-radius:14px; font-size:.92rem; }
+    .msg.ai { align-self:flex-start; background:#f1f5f9; border:1px solid #e2e8f0; }
+    .msg.user { align-self:flex-end; background:var(--indigo-600); color:var(--white); }
+    .msg .meta { font-size:.78rem; opacity:.85; margin-top:4px; }
+    .quick-replies { display:flex; flex-wrap:wrap; gap:8px; padding:10px 0; border-top:1px solid #f1f5f9; }
+    .quick-replies button { background:#eef2ff; border:1px solid #c7d2fe; color:#3730a3; border-radius:8px; padding:6px 10px; font-size:.8rem; font-weight:600; }
+    .chat-input-bar { display:flex; gap:8px; margin-top:10px; }
+    .chat-input-bar input { flex:1; border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:.92rem; font-family:inherit; }
+    .btn-mic { width:44px; border-radius:10px; border:1px solid var(--border); background:#f8fafc; font-size:1.1rem; }
+    .btn-mic.listening { background:#fee2e2; border-color:#ef4444; }
+
+    .quiz-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin:16px 0; }
+    .quiz-opt { text-align:left; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:.95rem; font-weight:600; }
+    .quiz-opt.correct { background:#dcfce7; border-color:#16a34a; color:#166534; }
+    .quiz-opt.wrong { background:#fee2e2; border-color:#dc2626; color:#991b1b; }
+    .feedback-box { padding:12px; border-radius:10px; margin-top:10px; font-size:.9rem; }
+    .feedback-box.ok { background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+    .feedback-box.err { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+
+    .flash-wrap { max-width:560px; margin:0 auto; text-align:center; }
+    .flashcard { background:var(--white); border:1px solid var(--border); border-radius:18px; padding:40px 24px; min-height:240px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; cursor:pointer; margin-bottom:16px; }
+    .flash-controls { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+
+    .verb-table { width:100%; font-size:.82rem; border-collapse:collapse; margin-top:6px; }
+    .verb-table td { padding:5px 4px; border-bottom:1px solid #f1f5f9; }
+    .verb-table td:last-child { text-align:right; font-weight:700; color:var(--indigo-900); }
+
+    .stat-chip { background:var(--white); border:1px solid var(--border); padding:6px 12px; border-radius:8px; font-size:.85rem; }
+    .shiritori-prompt { font-size:1rem; font-weight:600; margin-bottom:14px; }
+    .kana-badge { display:inline-block; background:#dcfce7; color:#166534; padding:4px 12px; border-radius:8px; font-size:1.25rem; font-weight:800; margin-left:6px; }
+    .shiritori-list { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .word-chip { padding:8px 12px; border-radius:10px; font-size:.88rem; border:1px solid var(--border); }
+    .word-chip.ai { background:#f8fafc; }
+    .word-chip.user { background:#eef2ff; border-color:#c7d2fe; }
+    .status-msg { font-size:.88rem; font-weight:600; color:#b91c1c; min-height:22px; }
+
+    .progress-banner { background:linear-gradient(125deg,#213bcc 0%,#3444d6 48%,#253dd1 100%); color:var(--white); border-radius:18px; padding:28px; display:grid; grid-template-columns:1.3fr .9fr; gap:24px; align-items:center; margin-bottom:28px; }
+    .progress-banner h2 { font-size:1.8rem; font-weight:800; margin:6px 0 8px; }
+    .xp-bar-wrap { margin-top:14px; max-width:460px; }
+    .xp-labels { display:flex; justify-content:space-between; font-size:.8rem; font-weight:700; margin-bottom:6px; }
+    .bar-track { height:11px; background:rgba(255,255,255,.2); border-radius:99px; overflow:hidden; }
+    .bar-fill { height:100%; background:var(--white); border-radius:99px; transition:width .3s; }
+    .banner-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .b-stat { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); border-radius:12px; padding:12px 14px; }
+    .b-stat span { font-size:.78rem; color:#dbe4ff; display:block; }
+    .b-stat strong { font-size:1.45rem; font-weight:800; }
+
+    .section-subhead { margin-bottom:14px; }
+    .section-subhead h3 { font-size:1.25rem; font-weight:800; }
+    .section-subhead p { font-size:.88rem; color:var(--text-muted); }
+    .level-tracker-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:28px; }
+    .lvl-card { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+    .lvl-card.current { border-color:var(--indigo-600); box-shadow:0 0 0 3px rgba(67,83,216,.12); }
+    .lvl-top { display:flex; justify-content:space-between; align-items:center; font-weight:800; }
+    .lvl-bar { height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+    .lvl-bar div { height:100%; background:var(--indigo-600); border-radius:99px; }
+    .lvl-meta { font-size:.8rem; color:var(--text-muted); display:flex; justify-content:space-between; }
+
+    .history-card { background:var(--white); border:1px solid var(--border); border-radius:16px; padding:22px; }
+    .history-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:14px; border-bottom:1px solid #f1f5f9; }
+    .history-head h3 { font-size:1.15rem; font-weight:800; }
+    .history-head p { font-size:.84rem; color:var(--text-muted); }
+    .history-list { margin-top:10px; max-height:440px; overflow-y:auto; }
+    .history-row { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid #f1f5f9; }
+    .history-row:last-child { border-bottom:none; }
+    .history-title { font-weight:700; font-size:.92rem; }
+    .history-detail { font-size:.82rem; color:var(--text-muted); }
+    .history-time { font-size:.75rem; color:#94a3b8; margin-top:2px; }
+    .xp-gain { color:#15803d; font-weight:800; font-size:.84rem; white-space:nowrap; }
+
+    .about-card p { color:var(--text-muted); margin:12px 0 20px; }
+    .about-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+    .about-stat { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .about-stat span { display:block; font-size:.8rem; color:var(--text-muted); }
+    .about-stat strong { font-size:1.35rem; font-weight:800; color:var(--indigo-900); }
+    .about-actions { display:flex; flex-wrap:wrap; gap:10px; }
+
+    .footer { background:var(--white); border-top:1px solid var(--border); padding:32px 0; }
+    .footer-inner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+    .brand-sm { color:var(--indigo-600); font-weight:800; }
+    .footer p { font-size:.8rem; color:var(--text-muted); margin-top:4px; }
+    .footer-links { display:flex; flex-wrap:wrap; gap:18px; }
+    .footer-links button { background:none; border:none; color:#475569; font-size:.82rem; font-weight:500; }
+
+    @media (max-width:1080px) { .features-grid-5 { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:960px) {
+      .hero-grid,.progress-banner { grid-template-columns:1fr; }
+      .level-tracker-grid { grid-template-columns:repeat(2,1fr); }
+      .mobile-toggle { display:block; }
+      .nav-links { display:none; position:absolute; top:64px; left:0; right:0; background:var(--white); border-bottom:1px solid var(--border); flex-direction:column; align-items:stretch; padding:12px 20px; }
+      .nav-links.open { display:flex; }
+    }
+    @media (max-width:600px) { .features-grid-5 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <button class="brand" onclick="navigate('home')">AI Japanese Tutor</button>
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-page="home" onclick="navigate('home')">Home</button>
+        <div class="dropdown">
+          <button class="nav-btn" data-page="verbs" onclick="toggleDropdown('verbsMenu', event)">Verbs ▾</button>
+          <div class="dropdown-menu" id="verbsMenu">
+            <button onclick="navigate('verbs', 'list')">Browse Verb Lists</button>
+            <button onclick="navigate('verbs', 'practice')">Conjugation Practice</button>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="nav-btn" data-page="grammar" onclick="toggleDropdown('grammarMenu', event)">Grammar ▾</button>
+          <div class="dropdown-menu" id="grammarMenu">
+            <button onclick="navigate('grammar', 'browse')">Browse Grammar Points</button>
+            <button onclick="navigate('grammar', 'practice')">Grammar Practice</button>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="nav-btn" data-page="games" onclick="toggleDropdown('gamesMenu', event)">Games ▾</button>
+          <div class="dropdown-menu" id="gamesMenu">
+            <button onclick="navigate('games')">Shiritori Word Game</button>
+          </div>
+        </div>
+        <button class="nav-btn" data-page="vocabulary" onclick="navigate('vocabulary', 'ALL')">Vocabulary</button>
+        <button class="nav-btn" data-page="voice" onclick="navigate('voice', 'open')">Voice Chat</button>
+        <button class="nav-btn" data-page="progress" onclick="navigate('progress')">My Progress</button>
+        <button class="nav-btn" data-page="about" onclick="navigate('about')">About</button>
+      </nav>
+      <button class="mobile-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div class="container-hero hero-grid">
+          <div class="hero-copy">
+            <h1><span class="hero-line-1">Master Japanese</span><span class="hero-line-2">with AI-powered learning</span></h1>
+            <p class="hero-sub">A comprehensive platform with intelligent tools for speaking, grammar, vocabulary, and immersive practice—all designed to make learning Japanese effective and enjoyable.</p>
+            <div class="hero-actions">
+              <button class="btn-white" onclick="navigate('voice', 'open')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                <span>Start Conversation</span>
+              </button>
+              <button class="btn-outline" onclick="navigate('grammar', 'browse')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <span>Explore Grammar</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h3>Start learning right now:</h3>
+            <button class="quick-item" onclick="navigate('voice', 'open')"><span class="q-left"><span class="q-icon q-sky"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span><span>Practice Speaking</span></span><span class="q-arrow">→</span></button>
+            <button class="quick-item" onclick="navigate('verbs', 'practice')"><span class="q-left"><span class="q-icon q-indigo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><span>Conjugation Practice</span></span><span class="q-arrow">→</span></button>
+            <button class="quick-item" onclick="navigate('vocabulary', 'ALL')"><span class="q-left"><span class="q-icon q-pink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><span>JLPT Vocabulary</span></span><span class="q-arrow">→</span></button>
+            <button class="quick-item" onclick="navigate('grammar', 'browse')"><span class="q-left"><span class="q-icon q-amber"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg></span><span>JLPT Grammar</span></span><span class="q-arrow">→</span></button>
+            <button class="quick-item" onclick="navigate('games')"><span class="q-left"><span class="q-icon q-emerald"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/></svg></span><span>Shiritori Game</span></span><span class="q-arrow">→</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="features-section">
+        <div class="container">
+          <div class="section-header">
+            <p class="section-kicker">COMPREHENSIVE LEARNING</p>
+            <h2>Everything you need to master Japanese</h2>
+            <p class="section-sub">Our platform offers tools for every aspect of Japanese language learning</p>
+          </div>
+          <div class="features-grid-5">
+            <article class="feature-card accent-blue">
+              <div class="card-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></div>
+              <h3>Speaking Practice</h3>
+              <p>Interactive conversations with AI that listens and responds in natural Japanese</p>
+              <div class="card-links link-blue">
+                <button onclick="navigate('voice', 'open')"><span>Open Conversation</span><span>→</span></button>
+                <button onclick="navigate('voice', 'roleplay')"><span>Role-play Scenarios</span><span>→</span></button>
+              </div>
+            </article>
+            <article class="feature-card accent-indigo">
+              <div class="card-icon indigo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+              <h3>Grammar</h3>
+              <p>Learn and master Japanese grammar patterns, organized by JLPT level</p>
+              <div class="card-links link-indigo">
+                <button onclick="navigate('grammar', 'browse')"><span>Browse Grammar Points</span><span>→</span></button>
+                <button onclick="navigate('grammar', 'practice')"><span>Grammar Practice</span><span>→</span></button>
+              </div>
+            </article>
+            <article class="feature-card accent-pink">
+              <div class="card-icon pink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></div>
+              <h3>Vocabulary</h3>
+              <p>Learn essential Japanese vocabulary organized by JLPT level with detailed explanations</p>
+              <div class="card-links link-pink">
+                <button onclick="navigate('vocabulary', 'ALL')"><span>Browse Vocabulary</span><span>→</span></button>
+                <button onclick="navigate('vocabulary', 'N5')"><span>N5 Vocabulary</span><span>→</span></button>
+              </div>
+            </article>
+            <article class="feature-card accent-purple">
+              <div class="card-icon purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/></svg></div>
+              <h3>Verbs</h3>
+              <p>Master Japanese verb forms with our comprehensive conjugation training tools</p>
+              <div class="card-links link-purple">
+                <button onclick="navigate('verbs', 'list')"><span>Browse Verb Lists</span><span>→</span></button>
+                <button onclick="navigate('verbs', 'practice')"><span>Conjugation Practice</span><span>→</span></button>
+              </div>
+            </article>
+            <article class="feature-card accent-green">
+              <div class="card-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/></svg></div>
+              <h3>Learning Games</h3>
+              <p>Make learning fun with interactive games designed to reinforce your Japanese skills</p>
+              <div class="card-links link-green">
+                <button onclick="navigate('games')"><span>Shiritori Word Game</span><span>→</span></button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-voice" class="view">
+      <div class="container page-pad">
+        <div class="page-head">
+          <div><h2>Voice Chat &amp; Guided Role-Play</h2><p>Speak or type in Japanese or Romaji with Yuki-sensei (100% browser-based)</p></div>
+          <div class="tab-bar">
+            <button id="voiceTabOpen" class="tab-btn active" onclick="setVoiceTab('open')">Open Chat</button>
+            <button id="voiceTabRole" class="tab-btn" onclick="setVoiceTab('roleplay')">Role-Plays</button>
+            <select id="voiceLevel" class="select-input" onchange="resetVoiceChat()"><option value="N5">JLPT N5</option><option value="N4">JLPT N4</option><option value="N3">JLPT N3</option><option value="N2">JLPT N2</option><option value="N1">JLPT N1</option></select>
+          </div>
+        </div>
+        <div id="roleplayPicker" class="roleplay-grid hidden"></div>
+        <div class="chat-box">
+          <div id="chatMessages" class="chat-messages"></div>
+          <div id="quickReplies" class="quick-replies"></div>
+          <form class="chat-input-bar" onsubmit="sendVoiceMessage(event)">
+            <button type="button" id="micBtn" class="btn-mic" onclick="toggleMic()" title="Speak Japanese">🎙</button>
+            <input type="text" id="chatInput" placeholder="Type Japanese or Romaji (e.g. konnichiwa)..." autocomplete="off" />
+            <button type="submit" class="btn-primary">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-grammar" class="view">
+      <div class="container page-pad">
+        <div class="page-head">
+          <div><h2>JLPT Grammar (N5 – N1)</h2><p>Browse structured grammar patterns or test yourself with interactive quizzes</p></div>
+          <div class="tab-bar">
+            <button id="gramTabBrowse" class="tab-btn active" onclick="setGrammarTab('browse')">Browse Points</button>
+            <button id="gramTabQuiz" class="tab-btn" onclick="setGrammarTab('practice')">Grammar Quiz</button>
+          </div>
+        </div>
+        <div class="filter-bar"><div class="level-filter" id="grammarLevels"></div><input type="text" id="grammarSearch" class="search-input" placeholder="Search grammar or meaning..." oninput="renderGrammar()" /></div>
+        <div id="grammarBrowseArea" class="cards-grid"></div>
+        <div id="grammarQuizArea" class="quiz-box hidden"></div>
+      </div>
+    </section>
+
+    <section id="view-vocabulary" class="view">
+      <div class="container page-pad">
+        <div class="page-head">
+          <div><h2>JLPT Vocabulary &amp; Flashcards</h2><p>Mark words as mastered to level up your N5–N1 JLPT progress tracker</p></div>
+          <div class="tab-bar">
+            <button id="vocabTabList" class="tab-btn active" onclick="setVocabTab('list')">Word List</button>
+            <button id="vocabTabFlash" class="tab-btn" onclick="setVocabTab('flash')">Flashcards</button>
+          </div>
+        </div>
+        <div class="filter-bar"><div class="level-filter" id="vocabLevels"></div><input type="text" id="vocabSearch" class="search-input" placeholder="Search word, reading, or meaning..." oninput="renderVocab()" /></div>
+        <div id="vocabListArea" class="cards-grid"></div>
+        <div id="vocabFlashArea" class="flash-wrap hidden"></div>
+      </div>
+    </section>
+
+    <section id="view-verbs" class="view">
+      <div class="container page-pad">
+        <div class="page-head">
+          <div><h2>Japanese Verbs &amp; Conjugation Trainer</h2><p>Study verb tables or drill forms with live Romaji-to-Hiragana</p></div>
+          <div class="tab-bar">
+            <button id="verbTabList" class="tab-btn active" onclick="setVerbTab('list')">Verb List</button>
+            <button id="verbTabPractice" class="tab-btn" onclick="setVerbTab('practice')">Conjugation Drill</button>
+          </div>
+        </div>
+        <div id="verbListArea" class="cards-grid"></div>
+        <div id="verbPracticeArea" class="quiz-box hidden"></div>
+      </div>
+    </section>
+
+    <section id="view-games" class="view">
+      <div class="container page-pad">
+        <div class="page-head">
+          <div><h2>Shiritori Word Game (しりとり)</h2><p>Connect words using the last hiragana character. Avoid words ending in ん (n)!</p></div>
+          <div class="tab-bar">
+            <span class="stat-chip">Chain: <strong id="shiritoriChain">1</strong></span>
+            <span class="stat-chip">Best: <strong id="shiritoriBest">0</strong></span>
+            <button class="tab-btn" onclick="resetShiritori()">New Game</button>
+          </div>
+        </div>
+        <div class="shiritori-box">
+          <div class="shiritori-prompt">Next word must start with: <span id="shiritoriNextChar" class="kana-badge">ご</span></div>
+          <div id="shiritoriList" class="shiritori-list"></div>
+          <div id="shiritoriStatus" class="status-msg"></div>
+          <form class="chat-input-bar" onsubmit="submitShiritori(event)">
+            <input type="text" id="shiritoriInput" placeholder="Type Hiragana or Romaji (e.g. gohan, neko)..." autocomplete="off" />
+            <button type="button" class="btn-secondary" onclick="giveShiritoriHint()">Hint</button>
+            <button type="submit" class="btn-primary">Play Word</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-progress" class="view">
+      <div class="container page-pad">
+        <div class="progress-banner" id="progressBanner"></div>
+        <div class="section-subhead"><h3>JLPT N5 – N1 Level Tracker</h3><p>See exactly how far you have reached in each JLPT level</p></div>
+        <div class="level-tracker-grid" id="levelTrackerGrid"></div>
+        <div class="history-card">
+          <div class="history-head">
+            <div><h3>Practice History</h3><p>Every speaking turn, quiz, vocabulary word, verb drill, and Shiritori session you complete</p></div>
+            <div class="level-filter" id="historyFilterBtns"></div>
+          </div>
+          <div id="practiceHistoryList" class="history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-about" class="view">
+      <div class="container page-pad">
+        <div class="about-card">
+          <h2>About AI Japanese Tutor</h2>
+          <p>100% standalone HTML/CSS/JavaScript Japanese learning app. All your JLPT N5–N1 progress, XP level, and practice history are saved automatically in your browser.</p>
+          <div class="about-stats" id="aboutStats"></div>
+          <div class="about-actions">
+            <button class="btn-primary" onclick="navigate('progress')">View My Progress &amp; Level</button>
+            <button class="btn-danger" onclick="confirmResetProgress()">Reset All Progress</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong class="brand-sm">AI Japanese Tutor</strong><p>Interactive Japanese speaking, JLPT grammar, vocabulary, verb conjugations, and word games.</p></div>
+      <div class="footer-links">
+        <button onclick="navigate('voice', 'open')">Voice Chat</button>
+        <button onclick="navigate('grammar', 'browse')">Grammar</button>
+        <button onclick="navigate('vocabulary', 'ALL')">Vocabulary</button>
+        <button onclick="navigate('verbs', 'practice')">Conjugation</button>
+        <button onclick="navigate('games')">Shiritori</button>
+        <button onclick="navigate('progress')">My Progress</button>
+        <button onclick="navigate('about')">About</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'ai_jp_tutor_frontend_v1';
+    const GRAMMAR_DATA = [
+      { id:'g1', level:'N5', pattern:'〜は〜です', reading:'wa ... desu', meaning:'X is Y (polite)', formation:'Noun A + は + Noun B + です', desc:'Marks the topic with は and ends politely with です.', exJp:'私は学生です。', exEn:'I am a student.' },
+      { id:'g2', level:'N5', pattern:'〜ています', reading:'te imasu', meaning:'Ongoing action / state', formation:'Verb て-form + います', desc:'Expresses an action happening right now or a continuing state.', exJp:'今、日本語を勉強しています。', exEn:'I am studying Japanese right now.' },
+      { id:'g3', level:'N4', pattern:'〜てもいいですか', reading:'te mo ii desu ka', meaning:'May I ...?', formation:'Verb て-form + もいいですか', desc:'Politely asks permission to do something.', exJp:'ここに座ってもいいですか。', exEn:'May I sit here?' },
+      { id:'g4', level:'N4', pattern:'〜なければならない', reading:'nakereba naranai', meaning:'Must / have to', formation:'Verb ない-stem + なければならない', desc:'Indicates obligation or necessity.', exJp:'明日早く起きなければなりません。', exEn:'I must wake up early tomorrow.' },
+      { id:'g5', level:'N3', pattern:'〜ことにする', reading:'koto ni suru', meaning:'Decide to ...', formation:'Verb Dictionary/ない + ことにする', desc:'Expresses a personal decision made by the speaker.', exJp:'毎日三十分歩くことにしました。', exEn:'I decided to walk 30 minutes every day.' },
+      { id:'g6', level:'N3', pattern:'〜わけではない', reading:'wake de wa nai', meaning:'It does not mean that ...', formation:'Plain form + わけではない', desc:'Softens a denial or clears up a misunderstanding.', exJp:'嫌いなわけではありません。', exEn:'It is not that I dislike it.' },
+      { id:'g7', level:'N2', pattern:'〜に違いない', reading:'ni chigai nai', meaning:'Must be / no doubt', formation:'Plain form + に違いない', desc:'Expresses strong conviction based on reasoning.', exJp:'彼はもう駅に着いたに違いない。', exEn:'He must have arrived at the station already.' },
+      { id:'g8', level:'N2', pattern:'〜にもかかわらず', reading:'ni mo kakawarazu', meaning:'Despite / in spite of', formation:'Noun / Plain form + にもかかわらず', desc:'Shows a surprising contrast despite a condition.', exJp:'大雨にもかかわらず、試合は行われた。', exEn:'Despite the heavy rain, the match was held.' },
+      { id:'g9', level:'N1', pattern:'〜ざるを得ない', reading:'zaru o enai', meaning:'Cannot help but / forced to', formation:'Verb ない-stem + ざるを得ない', desc:'Formal expression for having no other choice.', exJp:'計画を変更せざるを得なかった。', exEn:'We had no choice but to change the plan.' },
+      { id:'g10', level:'N1', pattern:'〜を余儀なくされる', reading:'o yoginaku sareru', meaning:'Be forced to', formation:'Noun + を余儀なくされる', desc:'Formal expression when circumstances force an action.', exJp:'台風でイベントの中止を余儀なくされた。', exEn:'The typhoon forced cancellation of the event.' }
+    ];
+    const QUIZ_DATA = [
+      { level:'N5', prompt:'私（　）毎日日本語を勉強します。', en:'I study Japanese every day.', options:['は','を','に','で'], correct:0, exp:'は marks the topic of the sentence.' },
+      { level:'N5', prompt:'コーヒーを飲み（　）です。', en:'I want to drink coffee.', options:['たい','て','ない','た'], correct:0, exp:'Verb ます-stem + たい expresses "want to do".' },
+      { level:'N4', prompt:'写真を撮っ（　）いいですか。', en:'May I take a photo?', options:['ても','たら','のに','から'], correct:0, exp:'て-form + もいいですか asks permission.' },
+      { level:'N3', prompt:'健康のために、毎日走る（　）にしました。', en:'I decided to run every day.', options:['こと','もの','ところ','はず'], correct:0, exp:'Verb + ことにする means "decide to do".' },
+      { level:'N2', prompt:'雨（　）、たくさんの人が来た。', en:'Despite the rain, many people came.', options:['にもかかわらず','によって','にとって','ばかりに'], correct:0, exp:'にもかかわらず means "despite".' },
+      { level:'N1', prompt:'予算不足のため、計画を中止（　）。', en:'We had no choice but to cancel.', options:['せざるを得ない','するわけだ','してもいい','することにした'], correct:0, exp:'する becomes せざるを得ない.' }
+    ];
+    const VOCAB_DATA = [
+      { id:'v1', level:'N5', word:'食べる', reading:'たべる', romaji:'taberu', meaning:'to eat', ex:'朝ごはんを食べます。' },
+      { id:'v2', level:'N5', word:'学校', reading:'がっこう', romaji:'gakkou', meaning:'school', ex:'毎日学校へ行きます。' },
+      { id:'v3', level:'N5', word:'友達', reading:'ともだち', romaji:'tomodachi', meaning:'friend', ex:'友達と映画を見ます。' },
+      { id:'v4', level:'N4', word:'経験', reading:'けいけん', romaji:'keiken', meaning:'experience', ex:'いい経験になりました。' },
+      { id:'v5', level:'N4', word:'準備', reading:'じゅんび', romaji:'junbi', meaning:'preparation', ex:'旅行の準備をします。' },
+      { id:'v6', level:'N4', word:'約束', reading:'やくそく', romaji:'yakusoku', meaning:'promise / appointment', ex:'約束を守ります。' },
+      { id:'v7', level:'N3', word:'影響', reading:'えいきょう', romaji:'eikyou', meaning:'influence / effect', ex:'天気は予定に影響します。' },
+      { id:'v8', level:'N3', word:'努力', reading:'どりょく', romaji:'doryoku', meaning:'effort', ex:'毎日の努力が大切です。' },
+      { id:'v9', level:'N2', word:'把握', reading:'はあく', romaji:'haaku', meaning:'grasp / understand fully', ex:'状況を正確に把握する。' },
+      { id:'v10', level:'N2', word:'維持', reading:'いじ', romaji:'iji', meaning:'maintenance / preserve', ex:'高い品質を維持します。' },
+      { id:'v11', level:'N1', word:'懸念', reading:'けねん', romaji:'kenen', meaning:'concern / worry (formal)', ex:'安全面での懸念がある。' },
+      { id:'v12', level:'N1', word:'顕著', reading:'けんちょ', romaji:'kencho', meaning:'remarkable / conspicuous', ex:'顕著な成長が見られた。' }
+    ];
+    const VERB_DATA = [
+      { id:'vb1', level:'N5', dict:'食べる', reading:'たべる', group:'Ichidan', meaning:'to eat', forms:{ Polite:'たべます', Negative:'たべない', Past:'たべた', 'Te-form':'たべて', Potential:'たべられる' } },
+      { id:'vb2', level:'N5', dict:'飲む', reading:'のむ', group:'Godan', meaning:'to drink', forms:{ Polite:'のみます', Negative:'のまない', Past:'のんだ', 'Te-form':'のんで', Potential:'のめる' } },
+      { id:'vb3', level:'N5', dict:'行く', reading:'いく', group:'Godan', meaning:'to go', forms:{ Polite:'いきます', Negative:'いかない', Past:'いった', 'Te-form':'いって', Potential:'いける' } },
+      { id:'vb4', level:'N5', dict:'見る', reading:'みる', group:'Ichidan', meaning:'to see / watch', forms:{ Polite:'みます', Negative:'みない', Past:'みた', 'Te-form':'みて', Potential:'みられる' } },
+      { id:'vb5', level:'N4', dict:'書く', reading:'かく', group:'Godan', meaning:'to write', forms:{ Polite:'かきます', Negative:'かかない', Past:'かいた', 'Te-form':'かいて', Potential:'かける' } },
+      { id:'vb6', level:'N4', dict:'話す', reading:'はなす', group:'Godan', meaning:'to speak', forms:{ Polite:'はなします', Negative:'はなさない', Past:'はなした', 'Te-form':'はなして', Potential:'はなせる' } },
+      { id:'vb7', level:'N5', dict:'する', reading:'する', group:'Irregular', meaning:'to do', forms:{ Polite:'します', Negative:'しない', Past:'した', 'Te-form':'して', Potential:'できる' } },
+      { id:'vb8', level:'N5', dict:'来る', reading:'くる', group:'Irregular', meaning:'to come', forms:{ Polite:'きます', Negative:'こない', Past:'きた', 'Te-form':'きて', Potential:'こられる' } }
+    ];
+    const ROLEPLAYS = [
+      { id:'cafe', level:'N5', title:'Tokyo Cafe Order', desc:'Order a drink politely', starterJp:'いらっしゃいませ！ご注文はお決まりですか？', starterRo:'Irasshaimase! Go-chuumon wa okimari desu ka?', starterEn:'Welcome! Have you decided on your order?', replies:['コーヒーを一つください','抹茶ラテをお願いします','メニューを見せてください'] },
+      { id:'station', level:'N4', title:'Train Station Help', desc:'Ask directions to Shinjuku', starterJp:'すみません、何かお困りですか？', starterRo:'Sumimasen, nanika okomari desu ka?', starterEn:'Excuse me, do you need any help?', replies:['新宿駅へはどう行きますか','切符はどこで買えますか','ありがとうございます'] },
+      { id:'restaurant', level:'N3', title:'Izakaya Dinner', desc:'Ask for recommendations', starterJp:'こんばんは！何名様ですか？おすすめもありますよ。', starterRo:'Konbanwa! Nanmei-sama desu ka? Osusume mo arimasu yo.', starterEn:'Good evening! How many people?', replies:['二人です。おすすめは何ですか','ラーメンと餃子をお願いします','お会計をお願いします'] },
+      { id:'keigo', level:'N1', title:'Business Keigo Meeting', desc:'Formal client greeting (N1)', starterJp:'本日はお忙しい中、お越しいただきありがとうございます。', starterRo:'Honjitsu wa oisogashii naka, okoshi itadaki arigatou gozaimasu.', starterEn:'Thank you for visiting us today.', replies:['こちらこそ、お招きいただきありがとうございます','本日の資料をお持ちいたしました','よろしくお願いいたします'] }
+    ];
+    const SHIRITORI_DICT = [
+      { kanji:'林檎', kana:'りんご', en:'apple' },{ kanji:'ご飯', kana:'ごはん', en:'rice' },{ kanji:'ゴリラ', kana:'ごりら', en:'gorilla' },
+      { kanji:'ラジオ', kana:'らじお', en:'radio' },{ kanji:'お茶', kana:'おちゃ', en:'tea' },{ kanji:'猫', kana:'ねこ', en:'cat' },
+      { kanji:'声', kana:'こえ', en:'voice' },{ kanji:'駅', kana:'えき', en:'station' },{ kanji:'切符', kana:'きっぷ', en:'ticket' },
+      { kanji:'留守', kana:'るす', en:'absence' },{ kanji:'寿司', kana:'すし', en:'sushi' },{ kanji:'仕事', kana:'しごと', en:'work' },
+      { kanji:'友達', kana:'ともだち', en:'friend' },{ kanji:'地図', kana:'ちず', en:'map' },{ kanji:'花', kana:'はな', en:'flower' },
+      { kanji:'夏', kana:'なつ', en:'summer' },{ kanji:'月', kana:'つき', en:'moon' },{ kanji:'木', kana:'き', en:'tree' },
+      { kanji:'雨', kana:'あめ', en:'rain' },{ kanji:'眼鏡', kana:'めがね', en:'glasses' },{ kanji:'犬', kana:'いぬ', en:'dog' },
+      { kanji:'海', kana:'うみ', en:'sea' },{ kanji:'水', kana:'みず', en:'water' },{ kanji:'空', kana:'そら', en:'sky' },
+      { kanji:'山', kana:'やま', en:'mountain' },{ kanji:'窓', kana:'まど', en:'window' },{ kanji:'机', kana:'つくえ', en:'desk' },
+      { kanji:'桜', kana:'さくら', en:'cherry blossom' },{ kanji:'日本語', kana:'にほんご', en:'Japanese' },{ kanji:'学校', kana:'がっこう', en:'school' }
+    ];
+
+    const DEFAULT_PROGRESS = { masteredVocab:[], studiedGrammar:[], quizCorrect:0, quizTotal:0, verbBestStreak:0, shiritoriBest:0, speakingTurns:0, xp:0, history:[] };
+    function loadProgress() { try { const r = localStorage.getItem(STORAGE_KEY); return r ? { ...DEFAULT_PROGRESS, ...JSON.parse(r) } : { ...DEFAULT_PROGRESS, history:[] }; } catch { return { ...DEFAULT_PROGRESS, history:[] }; } }
+    let progress = loadProgress();
+    function saveProgress() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch {} }
+    function logPractice(category, title, detail, level, xpGain) {
+      progress.xp = (progress.xp || 0) + xpGain;
+      const time = new Date().toLocaleString([], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+      progress.history.unshift({ category, title, detail, level, xp:xpGain, time });
+      progress.history = progress.history.slice(0, 60);
+      saveProgress();
+    }
+
+    const LEVELS = [
+      { level:'N5', title:'N5 Beginner', minXp:0 }, { level:'N4', title:'N4 Elementary', minXp:150 },
+      { level:'N3', title:'N3 Intermediate', minXp:350 }, { level:'N2', title:'N2 Upper-Intermediate', minXp:650 },
+      { level:'N1', title:'N1 Advanced Mastery', minXp:1000 }
+    ];
+    function getLevelInfo(xp) {
+      let idx = 0; for (let i = LEVELS.length - 1; i >= 0; i--) { if (xp >= LEVELS[i].minXp) { idx = i; break; } }
+      const cur = LEVELS[idx], next = LEVELS[idx + 1] || null;
+      if (!next) return { cur, next:null, pct:100, needed:0 };
+      return { cur, next, pct:Math.min(100, Math.round(((xp - cur.minXp) / (next.minXp - cur.minXp)) * 100)), needed:next.minXp - xp };
+    }
+    function speakJapanese(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = 0.95; window.speechSynthesis.speak(u);
+    }
+    const ROMAJI_MAP = { shi:'し',chi:'ち',tsu:'つ',sha:'しゃ',shu:'しゅ',sho:'しょ',cha:'ちゃ',chu:'ちゅ',cho:'ちょ',ka:'か',ki:'き',ku:'く',ke:'け',ko:'こ',sa:'さ',su:'す',se:'せ',so:'そ',ta:'た',te:'て',to:'と',na:'な',ni:'に',nu:'ぬ',ne:'ね',no:'の',ha:'は',hi:'ひ',fu:'ふ',he:'へ',ho:'ほ',ma:'ま',mi:'み',mu:'む',me:'め',mo:'も',ya:'や',yu:'ゆ',yo:'よ',ra:'ら',ri:'り',ru:'る',re:'れ',ro:'ろ',wa:'わ',wo:'を',ga:'が',gi:'ぎ',gu:'ぐ',ge:'げ',go:'ご',za:'ざ',ji:'じ',zu:'ず',ze:'ぜ',zo:'ぞ',da:'だ',de:'で',do:'ど',ba:'ば',bi:'び',bu:'ぶ',be:'べ',bo:'ぼ',pa:'ぱ',pi:'ぴ',pu:'ぷ',pe:'ぺ',po:'ぽ',a:'あ',i:'い',u:'う',e:'え',o:'お',nn:'ん' };
+    function romajiToHiragana(input) {
+      let s = input.toLowerCase().trim(), out = '', i = 0;
+      while (i < s.length) {
+        if (s[i] === s[i + 1] && 'kstpgzdbcpfr'.includes(s[i])) { out += 'っ'; i++; continue; }
+        if (ROMAJI_MAP[s.slice(i, i + 3)]) { out += ROMAJI_MAP[s.slice(i, i + 3)]; i += 3; }
+        else if (ROMAJI_MAP[s.slice(i, i + 2)]) { out += ROMAJI_MAP[s.slice(i, i + 2)]; i += 2; }
+        else if (s[i] === 'n' && (!s[i + 1] || !'aiueoyn'.includes(s[i + 1]))) { out += 'ん'; i++; }
+        else if (ROMAJI_MAP[s[i]]) { out += ROMAJI_MAP[s[i]]; i++; }
+        else { out += s[i]; i++; }
+      }
+      return out;
+    }
+
+    let grammarLevel='ALL', grammarTab='browse', quizIndex=0, quizAnswered=false;
+    let vocabLevel='ALL', vocabTab='list', flashIndex=0, flashFlipped=false;
+    let verbTab='list', verbStreak=0, currentVerbQ=null;
+    let voiceTab='open', currentRoleplay=ROLEPLAYS[0], historyFilter='ALL';
+    let chatHistory=[], recognition=null, shiritoriWords=[{ kanji:'林檎', kana:'りんご', en:'apple', by:'ai' }];
+
+    function closeMenus() { document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open')); document.getElementById('navLinks').classList.remove('open'); }
+    function toggleDropdown(id, e) { e.stopPropagation(); const t = document.getElementById(id), w = t.classList.contains('open'); document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open')); if (!w) t.classList.add('open'); }
+    function toggleMobileMenu() { document.getElementById('navLinks').classList.toggle('open'); }
+    document.addEventListener('click', closeMenus);
+
+    function navigate(page, opt) {
+      closeMenus();
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + page).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      window.scrollTo({ top:0, behavior:'smooth' });
+      if (page === 'voice') setVoiceTab(opt || 'open');
+      if (page === 'grammar') setGrammarTab(opt || 'browse');
+      if (page === 'vocabulary') { vocabLevel = opt || 'ALL'; renderVocab(); }
+      if (page === 'verbs') setVerbTab(opt || 'list');
+      if (page === 'games') renderShiritori();
+      if (page === 'progress') renderProgress();
+      if (page === 'about') renderAbout();
+    }
+
+    function setVoiceTab(tab) {
+      voiceTab = tab;
+      document.getElementById('voiceTabOpen').classList.toggle('active', tab === 'open');
+      document.getElementById('voiceTabRole').classList.toggle('active', tab === 'roleplay');
+      const p = document.getElementById('roleplayPicker');
+      p.classList.toggle('hidden', tab !== 'roleplay');
+      if (tab === 'roleplay') p.innerHTML = ROLEPLAYS.map(rp => `<button class="rp-card ${rp.id === currentRoleplay.id ? 'active' : ''}" onclick="selectRoleplay('${rp.id}')"><span class="badge">${rp.level}</span><strong>${rp.title}</strong><span>${rp.desc}</span></button>`).join('');
+      resetVoiceChat();
+    }
+    function selectRoleplay(id) { currentRoleplay = ROLEPLAYS.find(r => r.id === id) || ROLEPLAYS[0]; setVoiceTab('roleplay'); }
+    function resetVoiceChat() {
+      const lvl = document.getElementById('voiceLevel').value;
+      if (voiceTab === 'roleplay') { chatHistory = [{ role:'ai', jp:currentRoleplay.starterJp, ro:currentRoleplay.starterRo, en:currentRoleplay.starterEn }]; renderQuickReplies(currentRoleplay.replies); }
+      else { chatHistory = [{ role:'ai', jp:`こんにちは！ゆき先生です。JLPT ${lvl} の日本語を一緒に練習しましょう！`, ro:`Konnichiwa! Yuki-sensei desu. JLPT ${lvl} no nihongo o issho ni renshuu shimashou!`, en:`Hello! I am Yuki-sensei. Let's practice JLPT ${lvl} Japanese!` }]; renderQuickReplies(['こんにちは！元気です','日本語を勉強しています','ラーメンを食べました','ありがとうございます']); }
+      renderChat();
+    }
+    function renderQuickReplies(list) { document.getElementById('quickReplies').innerHTML = list.map(t => `<button type="button" onclick="useQuickReply('${t}')">${t}</button>`).join(''); }
+    function useQuickReply(text) { document.getElementById('chatInput').value = text; sendVoiceMessage(); }
+    function generateLocalReply(userText, lvl) {
+      const t = userText.toLowerCase();
+      if (t.includes('こんにちは') || t.includes('konnichiwa') || t.includes('hello')) return { jp:'こんにちは！今日も日本語の練習を頑張っていいですね。趣味は何ですか？', ro:'Konnichiwa! Shumi wa nan desu ka?', en:'Hello! Great job practicing Japanese today. What are your hobbies?' };
+      if (t.includes('コーヒー') || t.includes('coffee') || t.includes('ラテ') || t.includes('ください') || t.includes('お願い')) return { jp:'かしこまりました！すぐにお持ちします。ほかに何かいかがですか？', ro:'Kashikomarimashita! Sugu ni omochi shimasu.', en:'Certainly! I will bring it right away. Anything else?' };
+      if (t.includes('駅') || t.includes('切符') || t.includes('新宿') || t.includes('どこ')) return { jp:'まっすぐ行って、次の角を右に曲がるとすぐ見えますよ！', ro:'Massugu itte, tsugi no kado o migi ni magaru to sugu miemasu yo!', en:'Go straight and turn right at the next corner!' };
+      if (t.includes('食べ') || t.includes('ラーメン') || t.includes('寿司')) return { jp:'おいしそうですね！日本の食べ物の中で、何が一番好きですか？', ro:'Oishisou desu ne! Nani ga ichiban suki desu ka?', en:'Sounds delicious! What Japanese food do you like best?' };
+      if (t.includes('勉強') || t.includes('日本語')) return { jp:`素晴らしいです！JLPT ${lvl} に向かって毎日少しずつ続けましょう！`, ro:`Subarashii desu! JLPT ${lvl} ni mukatte ganbarimashou!`, en:`Wonderful! Let's keep studying toward JLPT ${lvl} every day!` };
+      if (t.includes('ありがとう') || t.includes('arigatou')) return { jp:'どういたしまして！またいつでも話しましょうね。', ro:'Douitashimashite! Mata hanashimashou ne.', en:'You are welcome! Let us chat anytime.' };
+      return { jp:`なるほど、「${userText}」ですね！とても自然な表現です。もう少し教えていただけますか？`, ro:'Naruhodo! Totemo shizen na hyougen desu.', en:`I see, "${userText}"! Very natural Japanese. Tell me more!` };
+    }
+    function sendVoiceMessage(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('chatInput'), text = input.value.trim();
+      if (!text) return; input.value = '';
+      chatHistory.push({ role:'user', jp:text });
+      const lvl = document.getElementById('voiceLevel').value, reply = generateLocalReply(text, lvl);
+      chatHistory.push({ role:'ai', ...reply });
+      progress.speakingTurns = (progress.speakingTurns || 0) + 1;
+      logPractice('Speaking', `Voice Chat Turn #${progress.speakingTurns}`, `Practiced: "${text.slice(0,40)}"`, lvl, 20);
+      renderChat(); speakJapanese(reply.jp);
+    }
+    function renderChat() {
+      const el = document.getElementById('chatMessages');
+      el.innerHTML = chatHistory.map(m => m.role === 'user' ? `<div class="msg user">${m.jp}</div>` : `<div class="msg ai"><div><strong>${m.jp}</strong></div><div class="meta">${m.ro}</div><div class="meta">${m.en}</div><button class="btn-sm" style="margin-top:6px" onclick="speakJapanese('${m.jp.replace(/'/g,'')}')">🔊 Listen</button></div>`).join('');
+      el.scrollTop = el.scrollHeight;
+    }
+    function toggleMic() {
+      const S = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!S) { alert('Voice input works best in Chrome or Edge.'); return; }
+      const btn = document.getElementById('micBtn');
+      if (recognition) { recognition.stop(); recognition = null; btn.classList.remove('listening'); return; }
+      recognition = new S(); recognition.lang = 'ja-JP'; btn.classList.add('listening');
+      recognition.onresult = ev => { document.getElementById('chatInput').value = ev.results[0][0].transcript; sendVoiceMessage(); };
+      recognition.onend = () => { btn.classList.remove('listening'); recognition = null; };
+      recognition.start();
+    }
+
+    function renderLevelPills(id, cur, fn) { document.getElementById(id).innerHTML = ['ALL','N5','N4','N3','N2','N1'].map(l => `<button class="filter-btn ${cur === l ? 'active' : ''}" onclick="${fn}('${l}')">${l === 'ALL' ? 'All Levels' : l}</button>`).join(''); }
+    function setGrammarTab(tab) { grammarTab = tab; document.getElementById('gramTabBrowse').classList.toggle('active', tab === 'browse'); document.getElementById('gramTabQuiz').classList.toggle('active', tab === 'practice'); document.getElementById('grammarBrowseArea').classList.toggle('hidden', tab !== 'browse'); document.getElementById('grammarQuizArea').classList.toggle('hidden', tab !== 'practice'); renderGrammar(); }
+    function setGrammarLevel(lvl) { grammarLevel = lvl; quizIndex = 0; quizAnswered = false; renderGrammar(); }
+    function renderGrammar() {
+      renderLevelPills('grammarLevels', grammarLevel, 'setGrammarLevel');
+      const q = (document.getElementById('grammarSearch').value || '').toLowerCase();
+      if (grammarTab === 'browse') {
+        const items = GRAMMAR_DATA.filter(g => (grammarLevel === 'ALL' || g.level === grammarLevel) && (g.pattern.toLowerCase().includes(q) || g.meaning.toLowerCase().includes(q) || g.reading.toLowerCase().includes(q)));
+        document.getElementById('grammarBrowseArea').innerHTML = items.map(g => { const d = progress.studiedGrammar.includes(g.id); return `<div class="item-card"><div class="item-top"><div><div class="jp-main">${g.pattern}</div><div class="jp-sub">${g.reading}</div></div><span class="badge">${g.level}</span></div><div class="meaning">${g.meaning}</div><div class="desc"><strong>Formation:</strong> ${g.formation}</div><div class="desc">${g.desc}</div><div class="example-box"><div><strong>${g.exJp}</strong></div><div class="desc">${g.exEn}</div></div><div class="item-actions"><button class="btn-sm" onclick="speakJapanese('${g.exJp}')">🔊 Listen</button><button class="btn-sm ${d ? 'done' : ''}" onclick="toggleGrammarDone('${g.id}')">${d ? '✓ Studied' : '+ Mark Studied'}</button></div></div>`; }).join('');
+      } else renderGrammarQuiz();
+    }
+    function toggleGrammarDone(id) { const g = GRAMMAR_DATA.find(x => x.id === id), i = progress.studiedGrammar.indexOf(id); if (i >= 0) { progress.studiedGrammar.splice(i, 1); saveProgress(); } else { progress.studiedGrammar.push(id); logPractice('Grammar', `Studied ${g.pattern}`, g.meaning, g.level, 15); } renderGrammar(); }
+    function renderGrammarQuiz() {
+      const pool = QUIZ_DATA.filter(x => grammarLevel === 'ALL' || x.level === grammarLevel), q = pool[quizIndex % pool.length];
+      document.getElementById('grammarQuizArea').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="badge">${q.level} Grammar Quiz</span><span class="desc">Question ${(quizIndex % pool.length) + 1} of ${pool.length}</span></div><div class="jp-main" style="margin-bottom:6px">${q.prompt}</div><div class="desc">${q.en}</div><div class="quiz-options">${q.options.map((o, i) => `<button class="quiz-opt" id="qopt-${i}" onclick="answerGrammarQuiz(${i},${q.correct},'${q.level}','${q.exp.replace(/'/g,'')}')">${o}</button>`).join('')}</div><div id="quizFeedback"></div>`;
+    }
+    function answerGrammarQuiz(c, okIdx, lvl, exp) {
+      if (quizAnswered) return; quizAnswered = true; const ok = c === okIdx;
+      document.getElementById('qopt-' + okIdx).classList.add('correct'); if (!ok) document.getElementById('qopt-' + c).classList.add('wrong');
+      progress.quizTotal++; if (ok) progress.quizCorrect++;
+      logPractice('Grammar', ok ? 'Grammar Quiz — Correct' : 'Grammar Quiz — Reviewed', exp, lvl, ok ? 20 : 5);
+      document.getElementById('quizFeedback').innerHTML = `<div class="feedback-box ${ok ? 'ok' : 'err'}"><strong>${ok ? 'Correct! (+20 XP)' : 'Not quite (+5 XP)'}</strong><br/>${exp}</div><button class="btn-primary" style="margin-top:12px" onclick="nextGrammarQuiz()">Next Question →</button>`;
+    }
+    function nextGrammarQuiz() { quizIndex++; quizAnswered = false; renderGrammarQuiz(); }
+
+    function setVocabTab(tab) { vocabTab = tab; document.getElementById('vocabTabList').classList.toggle('active', tab === 'list'); document.getElementById('vocabTabFlash').classList.toggle('active', tab === 'flash'); document.getElementById('vocabListArea').classList.toggle('hidden', tab !== 'list'); document.getElementById('vocabFlashArea').classList.toggle('hidden', tab !== 'flash'); renderVocab(); }
+    function setVocabLevel(lvl) { vocabLevel = lvl; flashIndex = 0; flashFlipped = false; renderVocab(); }
+    function renderVocab() {
+      renderLevelPills('vocabLevels', vocabLevel, 'setVocabLevel');
+      const q = (document.getElementById('vocabSearch').value || '').toLowerCase();
+      const list = VOCAB_DATA.filter(v => (vocabLevel === 'ALL' || v.level === vocabLevel) && (v.word.includes(q) || v.reading.includes(q) || v.romaji.includes(q) || v.meaning.toLowerCase().includes(q)));
+      if (vocabTab === 'list') {
+        document.getElementById('vocabListArea').innerHTML = list.map(v => { const d = progress.masteredVocab.includes(v.id); return `<div class="item-card"><div class="item-top"><div><div class="jp-main">${v.word}</div><div class="jp-sub">${v.reading} · ${v.romaji}</div></div><span class="badge">${v.level}</span></div><div class="meaning">${v.meaning}</div><div class="example-box">${v.ex}</div><div class="item-actions"><button class="btn-sm" onclick="speakJapanese('${v.word}')">🔊 Word</button><button class="btn-sm ${d ? 'done' : ''}" onclick="toggleVocabMastered('${v.id}')">${d ? '✓ Mastered' : '+ Master'}</button></div></div>`; }).join('');
+      } else {
+        const v = list[flashIndex % Math.max(list.length, 1)]; if (!v) { document.getElementById('vocabFlashArea').innerHTML = '<p>No words match.</p>'; return; }
+        const d = progress.masteredVocab.includes(v.id);
+        document.getElementById('vocabFlashArea').innerHTML = `<div class="flashcard" onclick="flipFlashcard()"><span class="badge">${v.level}</span><div class="jp-main" style="font-size:2.4rem">${v.word}</div>${flashFlipped ? `<div class="jp-sub" style="font-size:1.1rem">${v.reading} (${v.romaji})</div><div class="meaning" style="font-size:1.2rem">${v.meaning}</div><div class="desc">${v.ex}</div>` : `<div class="desc">Tap card to reveal reading &amp; meaning</div>`}</div><div class="flash-controls"><button class="btn-secondary" onclick="speakJapanese('${v.word}')">🔊 Listen</button><button class="btn-sm ${d ? 'done' : ''}" onclick="toggleVocabMastered('${v.id}')">${d ? '✓ Mastered' : '+ Mark Mastered'}</button><button class="btn-primary" onclick="nextFlashcard()">Next Card →</button></div>`;
+      }
+    }
+    function flipFlashcard() { flashFlipped = !flashFlipped; renderVocab(); }
+    function nextFlashcard() { flashIndex++; flashFlipped = false; renderVocab(); }
+    function toggleVocabMastered(id) { const v = VOCAB_DATA.find(x => x.id === id), i = progress.masteredVocab.indexOf(id); if (i >= 0) { progress.masteredVocab.splice(i, 1); saveProgress(); } else { progress.masteredVocab.push(id); logPractice('Vocabulary', `Mastered ${v.word} (${v.reading})`, v.meaning, v.level, 15); } renderVocab(); }
+
+    function setVerbTab(tab) { verbTab = tab; document.getElementById('verbTabList').classList.toggle('active', tab === 'list'); document.getElementById('verbTabPractice').classList.toggle('active', tab === 'practice'); document.getElementById('verbListArea').classList.toggle('hidden', tab !== 'list'); document.getElementById('verbPracticeArea').classList.toggle('hidden', tab !== 'practice'); if (tab === 'list') renderVerbList(); else nextVerbDrill(); }
+    function renderVerbList() { document.getElementById('verbListArea').innerHTML = VERB_DATA.map(v => `<div class="item-card"><div class="item-top"><div><div class="jp-main">${v.dict}</div><div class="jp-sub">${v.reading} · ${v.group}</div></div><span class="badge">${v.level}</span></div><div class="meaning">${v.meaning}</div><table class="verb-table">${Object.entries(v.forms).map(([k,val]) => `<tr><td>${k}</td><td>${val}</td></tr>`).join('')}</table><div class="item-actions"><button class="btn-sm" onclick="speakJapanese('${v.dict}')">🔊 Listen</button></div></div>`).join(''); }
+    function nextVerbDrill() {
+      const v = VERB_DATA[Math.floor(Math.random() * VERB_DATA.length)], keys = Object.keys(v.forms), formName = keys[Math.floor(Math.random() * keys.length)];
+      currentVerbQ = { verb:v, formName, answer:v.forms[formName] };
+      document.getElementById('verbPracticeArea').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span class="badge">${v.level} · ${v.group}</span><span class="stat-chip">Streak: <strong>${verbStreak}</strong> · Best: <strong>${progress.verbBestStreak}</strong></span></div><div class="desc">Conjugate into <strong>${formName}</strong> (Hiragana or Romaji):</div><div class="jp-main" style="font-size:2rem;margin:10px 0">${v.dict} <span class="jp-sub">(${v.reading} — ${v.meaning})</span></div><form class="chat-input-bar" onsubmit="checkVerbAnswer(event)"><input type="text" id="verbInput" placeholder="e.g. tabemasu" oninput="previewVerbKana()" autocomplete="off" /><button type="submit" class="btn-primary">Check</button></form><div id="verbKanaPreview" class="desc" style="margin-top:6px"></div><div id="verbFeedback"></div>`;
+    }
+    function previewVerbKana() { const val = document.getElementById('verbInput').value; document.getElementById('verbKanaPreview').textContent = val ? `Hiragana preview: ${romajiToHiragana(val)}` : ''; }
+    function checkVerbAnswer(e) {
+      e.preventDefault(); const raw = document.getElementById('verbInput').value.trim(); if (!raw || !currentVerbQ) return;
+      const ok = romajiToHiragana(raw) === currentVerbQ.answer || raw === currentVerbQ.answer;
+      if (ok) { verbStreak++; progress.verbBestStreak = Math.max(progress.verbBestStreak, verbStreak); } else verbStreak = 0;
+      logPractice('Conjugation', ok ? `Verb ${currentVerbQ.verb.dict} (${currentVerbQ.formName}) ✓` : `Reviewed ${currentVerbQ.verb.dict}`, `Answer: ${currentVerbQ.answer}`, currentVerbQ.verb.level, ok ? 15 : 5);
+      document.getElementById('verbFeedback').innerHTML = `<div class="feedback-box ${ok ? 'ok' : 'err'}"><strong>${ok ? 'Correct! (+15 XP)' : `Answer: ${currentVerbQ.answer} (+5 XP)`}</strong></div><button class="btn-primary" style="margin-top:12px" onclick="nextVerbDrill()">Next Verb →</button>`;
+    }
+
+    function getLastKana(k) { const c = k.replace(/ー/g, ''); return c[c.length - 1] || 'あ'; }
+    function resetShiritori() { shiritoriWords = [{ kanji:'林檎', kana:'りんご', en:'apple', by:'ai' }]; document.getElementById('shiritoriStatus').textContent = ''; renderShiritori(); }
+    function renderShiritori() {
+      document.getElementById('shiritoriNextChar').textContent = getLastKana(shiritoriWords[shiritoriWords.length - 1].kana);
+      document.getElementById('shiritoriChain').textContent = shiritoriWords.length;
+      document.getElementById('shiritoriBest').textContent = progress.shiritoriBest;
+      document.getElementById('shiritoriList').innerHTML = shiritoriWords.map(w => `<div class="word-chip ${w.by}"><strong>${w.kanji}</strong> (${w.kana}) ${w.en ? `— ${w.en}` : ''}</div>`).join('');
+    }
+    function giveShiritoriHint() {
+      const need = getLastKana(shiritoriWords[shiritoriWords.length - 1].kana), used = new Set(shiritoriWords.map(w => w.kana));
+      const h = SHIRITORI_DICT.find(w => w.kana.startsWith(need) && !used.has(w.kana) && !w.kana.endsWith('ん'));
+      document.getElementById('shiritoriStatus').textContent = h ? `Hint: Try "${h.kana}" (${h.kanji} — ${h.en})` : `Try any word starting with "${need}"!`;
+    }
+    function submitShiritori(e) {
+      e.preventDefault(); const input = document.getElementById('shiritoriInput'), raw = input.value.trim(); if (!raw) return;
+      const kana = romajiToHiragana(raw), need = getLastKana(shiritoriWords[shiritoriWords.length - 1].kana), st = document.getElementById('shiritoriStatus');
+      if (!kana.startsWith(need)) { st.textContent = `Must start with "${need}"! (You typed: ${kana})`; return; }
+      if (kana.endsWith('ん')) { st.textContent = `"${kana}" ends in ん — Game Over!`; return; }
+      if (shiritoriWords.some(w => w.kana === kana)) { st.textContent = `"${kana}" already used!`; return; }
+      const m = SHIRITORI_DICT.find(w => w.kana === kana);
+      shiritoriWords.push({ kanji:m ? m.kanji : kana, kana, en:m ? m.en : 'Your word', by:'user' }); input.value = ''; st.textContent = '';
+      const nextNeed = getLastKana(kana), used = new Set(shiritoriWords.map(w => w.kana));
+      const ai = SHIRITORI_DICT.find(w => w.kana.startsWith(nextNeed) && !used.has(w.kana) && !w.kana.endsWith('ん'));
+      if (ai) { shiritoriWords.push({ ...ai, by:'ai' }); speakJapanese(ai.kana); } else st.textContent = 'You stumped the AI!';
+      progress.shiritoriBest = Math.max(progress.shiritoriBest, shiritoriWords.length);
+      logPractice('Shiritori', `Shiritori Chain: ${shiritoriWords.length} words`, `Played ${kana}`, 'General', 10);
+      renderShiritori();
+    }
+
+    function setHistoryFilter(cat) { historyFilter = cat; renderProgress(); }
+    function renderProgress() {
+      const info = getLevelInfo(progress.xp), acc = progress.quizTotal > 0 ? Math.round((progress.quizCorrect / progress.quizTotal) * 100) + '%' : '—';
+      document.getElementById('progressBanner').innerHTML = `<div><div style="font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#a5b8ff;font-weight:700">Your Japanese Level</div><h2>Current Level: ${info.cur.title}</h2><p style="font-size:.92rem;color:#dbe4ff">${info.next ? `You have earned <strong>${progress.xp} XP</strong>. Earn ${info.needed} more XP to unlock <strong>JLPT ${info.next.level}</strong>.` : `Top JLPT N1 Mastery reached with ${progress.xp} XP!`}</p><div class="xp-bar-wrap"><div class="xp-labels"><span>${info.cur.level}</span><span>${info.pct}%</span><span>${info.next ? info.next.level : 'MAX'}</span></div><div class="bar-track"><div class="bar-fill" style="width:${info.pct}%"></div></div></div></div><div class="banner-stats"><div class="b-stat"><span>Total XP</span><strong>${progress.xp}</strong></div><div class="b-stat"><span>Practices Logged</span><strong>${progress.history.length}</strong></div><div class="b-stat"><span>Quiz Accuracy</span><strong>${acc}</strong></div><div class="b-stat"><span>Best Verb Streak</span><strong>${progress.verbBestStreak}</strong></div></div>`;
+      document.getElementById('levelTrackerGrid').innerHTML = ['N5','N4','N3','N2','N1'].map(lvl => {
+        const vA = VOCAB_DATA.filter(v => v.level === lvl), gA = GRAMMAR_DATA.filter(g => g.level === lvl);
+        const vD = vA.filter(v => progress.masteredVocab.includes(v.id)).length, gD = gA.filter(g => progress.studiedGrammar.includes(g.id)).length;
+        const pct = (vA.length + gA.length) ? Math.round(((vD + gD) / (vA.length + gA.length)) * 100) : 0;
+        return `<div class="lvl-card ${info.cur.level === lvl ? 'current' : ''}"><div class="lvl-top"><span>JLPT ${lvl}</span><span style="color:#4353d8">${pct}%</span></div><div class="lvl-bar"><div style="width:${pct}%"></div></div><div class="lvl-meta"><span>Vocabulary</span><strong>${vD} / ${vA.length}</strong></div><div class="lvl-meta"><span>Grammar</span><strong>${gD} / ${gA.length}</strong></div><button class="btn-sm" onclick="navigate('vocabulary','${lvl}')">Study ${lvl} →</button></div>`;
+      }).join('');
+      document.getElementById('historyFilterBtns').innerHTML = ['ALL','Speaking','Grammar','Vocabulary','Conjugation','Shiritori'].map(c => `<button class="filter-btn ${historyFilter === c ? 'active' : ''}" onclick="setHistoryFilter('${c}')">${c === 'ALL' ? 'All' : c}</button>`).join('');
+      const items = historyFilter === 'ALL' ? progress.history : progress.history.filter(h => h.category === historyFilter);
+      document.getElementById('practiceHistoryList').innerHTML = items.length === 0 ? `<p class="desc" style="padding:24px 0;text-align:center">No practice logged yet. Try Voice Chat, Grammar Quiz, Vocabulary, Verb Drills, or Shiritori!</p>` : items.map(h => `<div class="history-row"><div><div class="history-title">${h.title}</div><div class="history-detail">${h.detail}</div><div class="history-time">${h.category} · ${h.level} · ${h.time}</div></div><div class="xp-gain">+${h.xp} XP</div></div>`).join('');
+    }
+    function renderAbout() {
+      const info = getLevelInfo(progress.xp);
+      document.getElementById('aboutStats').innerHTML = `<div class="about-stat"><span>Current Level</span><strong>${info.cur.level}</strong></div><div class="about-stat"><span>Total XP</span><strong>${progress.xp}</strong></div><div class="about-stat"><span>Mastered Vocab</span><strong>${progress.masteredVocab.length} / ${VOCAB_DATA.length}</strong></div><div class="about-stat"><span>Studied Grammar</span><strong>${progress.studiedGrammar.length} / ${GRAMMAR_DATA.length}</strong></div><div class="about-stat"><span>Speaking Turns</span><strong>${progress.speakingTurns}</strong></div><div class="about-stat"><span>Best Shiritori</span><strong>${progress.shiritoriBest}</strong></div>`;
+    }
+    function confirmResetProgress() { if (!confirm('Reset all progress?')) return; progress = { ...DEFAULT_PROGRESS, history:[] }; saveProgress(); renderAbout(); }
+
+    resetVoiceChat(); renderGrammar(); renderVocab(); renderVerbList(); renderShiritori(); renderProgress();
+  </script>
+</body>
+</html>
